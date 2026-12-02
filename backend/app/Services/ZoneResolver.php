@@ -78,8 +78,9 @@ class ZoneResolver
     }
 
     /**
-     * The smallest band whose radius covers this distance, or null when the
-     * address falls outside every configured band.
+     * The smallest band whose radius covers this distance. When no radius
+     * covers it, the catch-all band if the shop has configured one, and
+     * otherwise null.
      */
     public function bandFor(float $distanceKm): ?DeliveryZone
     {
@@ -89,7 +90,19 @@ class ZoneResolver
             }
         }
 
-        return null;
+        return $this->catchAll();
+    }
+
+    /**
+     * The band that takes everything beyond the widest radius, if one exists.
+     */
+    public function catchAll(): ?DeliveryZone
+    {
+        return DeliveryZone::query()
+            ->where('is_active', true)
+            ->where('is_catch_all', true)
+            ->orderByDesc('priority_order')
+            ->first();
     }
 
     /**

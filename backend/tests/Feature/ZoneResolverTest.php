@@ -129,12 +129,53 @@ class ZoneResolverTest extends TestCase
         $this->assertSame('Zone 1', (new ZoneResolver())->resolve($address)->name);
     }
 
-    public function test_a_distance_beyond_every_band_resolves_to_null(): void
+    public function test_a_distance_beyond_every_band_resolves_to_null_without_a_catch_all(): void
     {
         $this->shopAt();
         $this->bands();
 
-        // Cagayan de Oro: far outside the 6 km catch-all.
+        // Cagayan de Oro, far outside the widest radius, with no catch-all set.
+        $address = $this->addressFor(['latitude' => 8.4542, 'longitude' => 124.6319]);
+
+        $this->assertNull((new ZoneResolver())->resolve($address));
+    }
+
+    public function test_the_catch_all_band_takes_anything_beyond_the_widest_radius(): void
+    {
+        $this->shopAt();
+        $this->bands();
+        $outer = DeliveryZone::create([
+            'name' => 'Outer', 'priority_order' => 4, 'is_catch_all' => true, 'is_active' => true,
+        ]);
+
+        // Ampayon: 7.75 km out, past the 6 km band. Caraga State University is
+        // here, so these are real customers, not an edge case.
+        $address = $this->addressFor(['latitude' => 8.9568359, 'longitude' => 125.6048488]);
+
+        $this->assertSame($outer->id, (new ZoneResolver())->resolve($address)->id);
+    }
+
+    public function test_an_inner_band_still_wins_over_the_catch_all(): void
+    {
+        $this->shopAt();
+        $bands = $this->bands();
+        DeliveryZone::create([
+            'name' => 'Outer', 'priority_order' => 4, 'is_catch_all' => true, 'is_active' => true,
+        ]);
+
+        $address = $this->addressFor(['latitude' => 8.9525, 'longitude' => 125.5406]);
+
+        $this->assertSame($bands[0]->id, (new ZoneResolver())->resolve($address)->id);
+    }
+
+    public function test_an_inactive_catch_all_is_not_used(): void
+    {
+        $this->shopAt();
+        $this->bands();
+        DeliveryZone::create([
+            'name' => 'Outer', 'priority_order' => 4, 'is_catch_all' => true, 'is_active' => false,
+        ]);
+
         $address = $this->addressFor(['latitude' => 8.4542, 'longitude' => 124.6319]);
 
         $this->assertNull((new ZoneResolver())->resolve($address));
