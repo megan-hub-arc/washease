@@ -3,6 +3,7 @@
 import { API_URL } from "@/lib/api";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import ZoneMapPanel from "@/components/admin/ZoneMapPanel";
 
 type DeliveryZone = {
   id: number;
@@ -335,6 +336,8 @@ export default function ZonesPage() {
           <SummaryCard label="Assigned Addresses" value={assignedCount} />
           <SummaryCard label="Unassigned Addresses" value={unassignedCount} />
         </section>
+
+        <ZoneMapPanel />
 
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
           <div className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
