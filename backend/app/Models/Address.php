@@ -13,11 +13,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'label',
     'address',
     'zone',
+    'latitude',
+    'longitude',
     'notes',
     'archived_at',
 ])]
 class Address extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+        ];
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
