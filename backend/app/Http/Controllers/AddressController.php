@@ -29,20 +29,6 @@ class AddressController extends Controller
         $address->update(['delivery_zone_id' => $zone->id]);
     }
 
-    /**
-     * Whether this update moves the pin, treating "no pin" and "a pin" as a change.
-     */
-    private function coordinatesChanged(Address $current, array $validated): bool
-    {
-        $incomingLat = array_key_exists('latitude', $validated) ? $validated['latitude'] : null;
-        $incomingLng = array_key_exists('longitude', $validated) ? $validated['longitude'] : null;
-
-        $same = fn ($a, $b) => ($a === null && $b === null)
-            || ($a !== null && $b !== null && abs((float) $a - (float) $b) < 0.0000005);
-
-        return ! $same($current->latitude, $incomingLat)
-            || ! $same($current->longitude, $incomingLng);
-    }
 
     public function index(Request $request)
     {
@@ -73,8 +59,17 @@ class AddressController extends Controller
             'label' => ['nullable', 'string', 'max:50'],
             'address' => ['required', 'string', 'max:500'],
             'zone' => ['nullable', 'string', 'max:100'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            /*
+             * A customer does not pin their own coordinates.
+             *
+             * The zone an address falls into is the delivery queue's primary
+             * sort key, so a self-asserted position is a self-asserted place in
+             * the queue: anyone with a token could claim the shop's own doorstep
+             * and be delivered to first. Position comes from the barangay the
+             * shop has pinned, or from staff, and never from the request.
+             */
+            'latitude' => ['prohibited'],
+            'longitude' => ['prohibited'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -82,8 +77,6 @@ class AddressController extends Controller
             'label' => $validated['label'] ?? 'Home',
             'address' => $validated['address'],
             'zone' => $validated['zone'] ?? null,
-            'latitude' => $validated['latitude'] ?? null,
-            'longitude' => $validated['longitude'] ?? null,
             'notes' => $validated['notes'] ?? null,
         ]);
 
@@ -116,8 +109,17 @@ class AddressController extends Controller
             'label' => ['nullable', 'string', 'max:50'],
             'address' => ['required', 'string', 'max:500'],
             'zone' => ['nullable', 'string', 'max:100'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            /*
+             * A customer does not pin their own coordinates.
+             *
+             * The zone an address falls into is the delivery queue's primary
+             * sort key, so a self-asserted position is a self-asserted place in
+             * the queue: anyone with a token could claim the shop's own doorstep
+             * and be delivered to first. Position comes from the barangay the
+             * shop has pinned, or from staff, and never from the request.
+             */
+            'latitude' => ['prohibited'],
+            'longitude' => ['prohibited'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -125,10 +127,14 @@ class AddressController extends Controller
             $current = Address::whereKey($address->id)->lockForUpdate()->firstOrFail();
             abort_unless($current->archived_at === null, 404);
             $locationChanged = $current->address !== $validated['address']
-                || $current->zone !== ($validated['zone'] ?? null)
-                || $this->coordinatesChanged($current, $validated);
+                || $current->zone !== ($validated['zone'] ?? null);
             $values = array_merge($validated, [
                 'user_id' => $current->user_id,
+                // A pin belongs to the place it was dropped on. Once the street
+                // or the barangay changes it describes somewhere else, so it
+                // goes and the zone is worked out again from the barangay.
+                'latitude' => $locationChanged ? null : $current->latitude,
+                'longitude' => $locationChanged ? null : $current->longitude,
                 'delivery_zone_id' => $locationChanged ? null : $current->delivery_zone_id,
             ]);
             // Keep the original address and assigned zone for every existing booking.

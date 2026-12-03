@@ -32,17 +32,19 @@ class AddressZoningTest extends TestCase
         DeliveryZone::create(['name' => 'Zone 2', 'priority_order' => 2, 'radius_km' => 2.00, 'is_active' => true]);
     }
 
-    public function test_a_new_address_is_zoned_from_its_pin_without_staff_involvement(): void
+    public function test_a_new_address_is_zoned_without_staff_involvement(): void
     {
         $this->configureShop();
         $this->configureBands();
+        Barangay::create(['name' => 'Tandang Sora', 'latitude' => 8.9525, 'longitude' => 125.5406]);
 
         Sanctum::actingAs(User::factory()->create(['role' => 'customer']));
 
+        // No pin is sent, and none is accepted: the barangay the shop has
+        // already placed is what the distance is measured to.
         $response = $this->postJson('/api/addresses', [
-            'address' => 'Purok 3, Ampayon',
-            'latitude' => 8.9525,
-            'longitude' => 125.5406,
+            'address' => 'Purok 3, Tandang Sora',
+            'zone' => 'Tandang Sora',
         ])->assertCreated();
 
         $zoneId = $response->json('address.delivery_zone_id');
@@ -107,34 +109,33 @@ class AddressZoningTest extends TestCase
         $this->assertSame($manual->id, $address->fresh()->delivery_zone_id);
     }
 
-    public function test_moving_the_pin_re_derives_the_zone(): void
+    public function test_moving_to_another_barangay_re_derives_the_zone(): void
     {
         $this->configureShop();
         $this->configureBands();
+        Barangay::create(['name' => 'Near', 'latitude' => 8.9480, 'longitude' => 125.5406]);
+        Barangay::create(['name' => 'Far', 'latitude' => 8.9601, 'longitude' => 125.5406]);
 
         $customer = User::factory()->create(['role' => 'customer']);
         $address = Address::create([
             'user_id' => $customer->id,
             'label' => 'Home',
             'address' => 'Purok 3',
-            'latitude' => 8.9480,
-            'longitude' => 125.5406,
+            'zone' => 'Near',
         ]);
 
         Sanctum::actingAs($customer);
         $this->putJson("/api/addresses/{$address->id}", [
             'address' => 'Purok 3',
-            'latitude' => 8.9480,
-            'longitude' => 125.5406,
+            'zone' => 'Near',
         ])->assertOk();
 
         $this->assertSame('Zone 1', $address->fresh()->deliveryZone->name);
 
-        // Move it out past the first band.
+        // Move out to a barangay past the first band.
         $moved = $this->putJson("/api/addresses/{$address->id}", [
             'address' => 'Purok 3',
-            'latitude' => 8.9601,
-            'longitude' => 125.5406,
+            'zone' => 'Far',
         ])->assertOk()->json('address');
 
         $this->assertSame('Zone 2', DeliveryZone::find($moved['delivery_zone_id'])->name);
