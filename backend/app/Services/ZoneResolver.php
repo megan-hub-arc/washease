@@ -164,6 +164,43 @@ class ZoneResolver
      * resolve every address to nothing. A row that has been given coordinates
      * is the configured shop; the placeholder is only returned when none has.
      */
+    /**
+     * Re-resolve every address after the bands themselves have moved.
+     *
+     * A radius is the shop's own judgement and changes with fuel, traffic and
+     * how far a rider is willing to go, so the bands are not fixed. When one
+     * moves, addresses that sat inside it may now sit outside, and the stored
+     * assignment has to follow — otherwise the queue keeps sorting by yesterday's
+     * boundaries.
+     *
+     * An address that cannot be placed keeps the zone it already had. Clearing
+     * it would drop its orders out of delivery scheduling entirely, which is a
+     * far worse outcome than a slightly stale band.
+     *
+     * @return int the number of addresses whose zone changed
+     */
+    public function reassignAll(): int
+    {
+        $changed = 0;
+
+        Address::query()
+            ->whereNull('archived_at')
+            ->chunkById(200, function ($addresses) use (&$changed): void {
+                foreach ($addresses as $address) {
+                    $zone = $this->resolve($address);
+
+                    if ($zone === null || $zone->id === $address->delivery_zone_id) {
+                        continue;
+                    }
+
+                    $address->update(['delivery_zone_id' => $zone->id]);
+                    $changed++;
+                }
+            });
+
+        return $changed;
+    }
+
     private function shop(): ?ShopSetting
     {
         return $this->shop ??= ShopSetting::query()

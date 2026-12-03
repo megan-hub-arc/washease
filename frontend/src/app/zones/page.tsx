@@ -10,6 +10,8 @@ type DeliveryZone = {
   name: string;
   priority_order: number;
   is_active: boolean;
+  radius_km: string | number | null;
+  is_catch_all: boolean;
 };
 
 type Customer = {
@@ -36,6 +38,8 @@ type ZoneForm = {
   name: string;
   priority_order: string;
   is_active: boolean;
+  radius_km: string;
+  is_catch_all: boolean;
 };
 
 export default function ZonesPage() {
@@ -51,6 +55,8 @@ export default function ZonesPage() {
     name: "",
     priority_order: "1",
     is_active: true,
+    radius_km: "",
+    is_catch_all: false,
   });
 
   const [editingZoneId, setEditingZoneId] = useState<number | null>(null);
@@ -133,6 +139,8 @@ export default function ZonesPage() {
       name: "",
       priority_order: String(zones.length + 1),
       is_active: true,
+      radius_km: "",
+      is_catch_all: false,
     });
   }
 
@@ -142,6 +150,8 @@ export default function ZonesPage() {
       name: zone.name,
       priority_order: String(zone.priority_order),
       is_active: zone.is_active,
+      radius_km: zone.radius_km === null ? "" : String(Number(zone.radius_km)),
+      is_catch_all: zone.is_catch_all,
     });
     setError("");
     setSuccess("");
@@ -169,6 +179,18 @@ export default function ZonesPage() {
       return;
     }
 
+    const radius = form.radius_km.trim() === "" ? null : Number(form.radius_km);
+
+    if (radius !== null && (!Number.isFinite(radius) || radius < 0.1 || radius > 500)) {
+      setError("A radius must be between 0.1 and 500 kilometres, or left blank.");
+      return;
+    }
+
+    if (radius === null && !form.is_catch_all) {
+      setError("Give the zone a radius, or mark it as the zone that takes everything further out.");
+      return;
+    }
+
     setIsSavingZone(true);
     setError("");
     setSuccess("");
@@ -191,6 +213,8 @@ export default function ZonesPage() {
             name: form.name.trim(),
             priority_order: priority,
             is_active: form.is_active,
+            radius_km: form.is_catch_all ? null : radius,
+            is_catch_all: form.is_catch_all,
           }),
         }
       );
@@ -237,6 +261,8 @@ export default function ZonesPage() {
       setEditingZoneId(null);
       setForm({
         name: "",
+        radius_km: "",
+        is_catch_all: false,
         priority_order: String(
           isEditing ? zones.length + 1 : zones.length + 2
         ),
@@ -365,6 +391,7 @@ export default function ZonesPage() {
                     <tr>
                       <th scope="col" className="px-3 py-2">Zone</th>
                       <th scope="col" className="px-3 py-2">Priority</th>
+                      <th scope="col" className="px-3 py-2">Reach</th>
                       <th scope="col" className="px-3 py-2">Status</th>
                       <th scope="col" className="px-3 py-2 text-right">Action</th>
                     </tr>
@@ -379,6 +406,13 @@ export default function ZonesPage() {
 
                         <td className="px-3 py-2.5 text-[color:var(--ink-muted)]">
                           {zone.priority_order}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2.5 num text-[color:var(--ink-muted)]">
+                          {zone.is_catch_all
+                            ? "Everything further"
+                            : zone.radius_km === null
+                              ? "Set by hand"
+                              : `\u2264 ${Number(zone.radius_km).toFixed(1)} km`}
                         </td>
 
                         <td className="px-3 py-2.5">
@@ -453,6 +487,55 @@ export default function ZonesPage() {
                   }
                   className="w-full rounded border border-[color:var(--line-strong)] px-3 py-2.5 text-sm outline-none focus:border-[color:var(--accent)]"
                 />
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-medium text-[color:var(--ink-muted)]">
+                  Radius from the shop (km)
+                </span>
+                <input
+                  type="number"
+                  min="0.1"
+                  max="500"
+                  step="0.1"
+                  inputMode="decimal"
+                  disabled={form.is_catch_all}
+                  value={form.radius_km}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      radius_km: event.target.value,
+                    }))
+                  }
+                  placeholder="Example: 2.5"
+                  aria-describedby="radius-help"
+                  className="w-full rounded border border-[color:var(--line-strong)] px-3 py-2.5 text-sm outline-none focus:border-[color:var(--accent)] disabled:bg-[color:var(--surface-hover)]"
+                />
+                <span id="radius-help" className="mt-1.5 block text-xs text-[color:var(--ink-faint)]">
+                  An address falls in the smallest zone whose radius reaches it.
+                  Changing this re-sorts every address the change moves across the line.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2 text-sm text-[color:var(--ink-muted)]">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={form.is_catch_all}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      is_catch_all: event.target.checked,
+                      radius_km: event.target.checked ? "" : current.radius_km,
+                    }))
+                  }
+                />
+                <span>
+                  Takes everything further out
+                  <span className="block text-xs text-[color:var(--ink-faint)]">
+                    No ring of its own. Only one zone can do this.
+                  </span>
+                </span>
               </label>
 
               <label className="flex items-center gap-2 text-sm text-[color:var(--ink-muted)]">
