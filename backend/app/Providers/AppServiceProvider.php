@@ -27,6 +27,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('api', function (Request $request): Limit {
+            $user = $request->user();
+            $response = static fn (Request $request, array $headers): JsonResponse => response()->json([
+                'message' => 'Too many requests. Wait a moment and try again.',
+            ], 429, $headers);
+
+            // Keyed per account where there is one, so one noisy client cannot
+            // exhaust the allowance of everyone behind the same connection.
+            return $user
+                ? Limit::perMinute(180)->by('api-user:'.$user->id)->response($response)
+                : Limit::perMinute(60)->by('api-ip:'.$request->ip())->response($response);
+        });
+
         RateLimiter::for('auth-login', function (Request $request): array {
             $identifier = $request->input('login', $request->input('email', ''));
             $identifier = is_string($identifier) ? strtolower(trim($identifier)) : '';

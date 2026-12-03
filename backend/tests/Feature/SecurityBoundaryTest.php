@@ -132,4 +132,22 @@ class SecurityBoundaryTest extends TestCase
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
+
+    public function test_an_authenticated_client_cannot_hammer_the_api_without_limit(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        Sanctum::actingAs($customer);
+
+        // The ceiling sits far above what the interface does in a minute, so a
+        // legitimate session never meets it; a script reading the API as fast
+        // as it can, does.
+        for ($call = 0; $call < 180; $call++) {
+            $this->getJson('/api/orders')->assertOk();
+        }
+
+        $this->getJson('/api/orders')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('message', 'Too many requests. Wait a moment and try again.');
+    }
 }
