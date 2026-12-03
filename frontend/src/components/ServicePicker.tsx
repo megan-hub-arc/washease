@@ -19,7 +19,7 @@ function peso(value: number): string {
  * says rather than on an id the shop never sees. Anything unrecognised falls
  * back to the basket, which is true of every service a laundry sells.
  */
-function glyphFor(service: PickableService): IconName {
+export function glyphFor(service: PickableService): IconName {
   if (service.is_delivery) return "deliveries";
   const name = service.name.toLowerCase();
   if (name.includes("wash")) return "wash";

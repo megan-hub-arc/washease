@@ -1,6 +1,6 @@
 "use client";
 
-import ServicePicker from "@/components/ServicePicker";
+import ServicePicker, { glyphFor } from "@/components/ServicePicker";
 
 import { WashEaseMark } from "@/components/Wordmark";
 import WorkspaceIcon from "@/components/WorkspaceIcon";
@@ -376,7 +376,7 @@ export default function CustomerPage() {
       </header>
 
       <div className="mx-auto max-w-3xl space-y-5 px-5 pt-6 pb-28">
-        <section hidden={section !== "Home"} className="panel p-4 flex items-center justify-between gap-3">
+        <section hidden={section !== "Home"} className="laundry-welcome flex items-center justify-between gap-3">
           <div className="min-w-0"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-[color:var(--accent)]">Your laundry, in order</p><h2 className="break-words text-[18px] font-bold tracking-tight text-[color:var(--ink)]">Hi, {user?.name.split(" ")[0] ?? "there"}</h2>
           <p className="mt-1 text-sm text-[color:var(--ink-muted)]">Here’s the latest on your laundry.</p></div>
         </section>
@@ -403,14 +403,18 @@ export default function CustomerPage() {
           {featuredOrder ? <article className={`rounded-md border bg-white p-5 shadow-sm ${highlightedOrders.includes(featuredOrder.id) ? "border-[color:#7fc3a3] ring-2 ring-[color:#c4e2d3]" : "border-[color:var(--line)]"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-[15px] font-semibold">Your active order</h3><span className="rounded bg-[color:var(--accent-tint)] px-3 py-1.5 text-xs font-semibold text-[color:var(--accent)]">{featuredOrder.delivery_run?.status === "Started" ? "Out on delivery" : featuredOrder.status}</span></div>
             <p className="mt-2 text-sm text-[color:var(--ink-faint)]">{featuredOrder.order_number} · {featuredOrder.service_type}</p>
-            <OrderProgress order={featuredOrder} />
+            <OrderProgressCompact order={featuredOrder} />
             <div className="mt-5 border-t border-[color:var(--line)] pt-4"><p className="text-xs text-[color:var(--ink-faint)]">Requested delivery</p><p className="mt-1 text-sm font-semibold">{requestedTimeLabel(featuredOrder.delivery_requested_at)}</p><p className="mt-1 text-xs text-[color:var(--ink-faint)]">Your requested time; contact the shop to confirm arrangements.</p></div>
             <button type="button" onClick={() => setSection("Orders")} className="mt-4 min-h-11 w-full rounded-md border border-[color:var(--accent-line)] px-4 text-sm font-semibold text-[color:var(--accent)]">View order details{activeOrders.length > 1 ? ` and ${activeOrders.length - 1} other active orders` : ""} →</button>
           </article> : <article className="rounded-md border border-[color:var(--line)] bg-white p-6"><h3 className="text-[15px] font-semibold">Ready for your next laundry day?</h3><p className="mt-2 text-sm leading-6 text-[color:var(--ink-muted)]">No active orders. Book a pickup, or open Orders to review your previous laundry.</p></article>}
           <button type="button" onClick={() => setSection("Book")} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[color:var(--accent)] px-5 py-3 font-semibold text-white hover:bg-[color:var(--accent-hover)]"><WorkspaceIcon name="plus" className="h-5 w-5" />Book a pickup</button>
 
         </section>
-        {user && <CustomerLiveUpdates compact={section === "Home"} onOrdersUpdated={setOrders} onOrderChanges={setHighlightedOrders} />}
+        {/* Order updates belong beside the orders they are about, not on the
+            booking form or the price list. */}
+        <div hidden={section !== "Home" && section !== "Orders"}>
+          {user && <CustomerLiveUpdates compact={section === "Home"} onOrdersUpdated={setOrders} onOrderChanges={setHighlightedOrders} />}
+        </div>
         <section hidden={section !== "Book"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
           <div className="mb-5">
             <h3 className="text-[15px] font-semibold text-[color:var(--ink)]">
@@ -526,7 +530,7 @@ export default function CustomerPage() {
           </form>
         </section>
 
-        <section hidden={section !== "Book"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
+        <section hidden={section !== "Services"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
           <div className="mb-5">
             <h3 className="text-[15px] font-semibold text-[color:var(--ink)]">
               Laundry services
@@ -546,8 +550,14 @@ export default function CustomerPage() {
               {services.map((service) => (
                 <div
                   key={service.id}
-                  className="rounded-md border border-[color:var(--line)] p-4"
+                  className="flex items-start gap-3 rounded-md border border-[color:var(--line)] p-4"
                 >
+                  {/* Same glyph the booking picker uses, so a service looks
+                      like itself wherever the customer meets it. */}
+                  <span className="service-glyph" aria-hidden="true">
+                    <WorkspaceIcon name={glyphFor(service)} className="h-[17px] w-[17px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
                   <p className="font-semibold text-[color:var(--ink)]">
                     {service.name}
                   </p>
@@ -558,6 +568,7 @@ export default function CustomerPage() {
                       ? " per kg"
                       : " fixed price"}
                   </p>
+                  </span>
                 </div>
               ))}
             </div>
@@ -617,11 +628,80 @@ export default function CustomerPage() {
         </section>
       </div>
       <nav aria-label="Customer navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--line)] bg-white pb-[env(safe-area-inset-bottom)] shadow-lg">
-        <div className="mx-auto grid max-w-3xl grid-cols-4">{["Home", "Book", "Orders", "Account"].map((item, index) => <button key={item} type="button" aria-current={section === item ? "page" : undefined} onClick={() => { setSection(item); window.scrollTo({ top: 0, behavior: "instant" }); }} className={`flex min-h-16 flex-col items-center justify-center gap-1 px-2 py-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${section === item ? "bg-[color:var(--accent-tint)] text-[color:var(--accent)]" : "text-[color:var(--ink-muted)]"}`}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={["M3 10 12 3l9 7v11h-6v-7H9v7H3Z", "M12 5v14M5 12h14", "M6 3h12v18H6ZM9 8h6M9 12h6M9 16h4", "M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-2a8 8 0 0 1 16 0v2"][index]} /></svg>{item}{item === "Orders" && orders.some(order => order.status !== "Delivered") ? ` (${orders.filter(order => order.status !== "Delivered").length})` : ""}
-        </button>)}</div>
+        <div className="mx-auto grid max-w-3xl grid-cols-5">
+          {([
+            { label: "Home", icon: "home" },
+            { label: "Book", icon: "plus" },
+            { label: "Orders", icon: "orders" },
+            { label: "Services", icon: "wash" },
+            { label: "Account", icon: "people" },
+          ] as const).map(item => {
+            const active = section === item.label;
+            const openCount = orders.filter(order => order.status !== "Delivered").length;
+
+            return (
+              <button
+                key={item.label}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => { setSection(item.label); window.scrollTo({ top: 0, behavior: "instant" }); }}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-3 text-[11px] font-semibold ${
+                  active ? "bg-[color:var(--accent-tint)] text-[color:var(--accent)]" : "text-[color:var(--ink-muted)]"
+                }`}
+              >
+                <span className="relative">
+                  <WorkspaceIcon name={item.icon} className="h-6 w-6" />
+                  {item.label === "Orders" && openCount > 0 && (
+                    <span className="absolute -right-2 -top-1 min-w-[16px] rounded-full bg-[color:var(--accent)] px-1 text-[10px] font-bold leading-4 text-white">
+                      {openCount}
+                    </span>
+                  )}
+                </span>
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </main>
+  );
+}
+
+function OrderProgressCompact({ order }: { order: Order }) {
+  const stages = ["Pending", "Confirmed", "Picked Up", "Processing", "Ready for Delivery", "Delivered"];
+  const current = stages.indexOf(order.status);
+
+  return (
+    <div className="mt-4">
+      <ol aria-label={`Progress for ${order.order_number}`} className="flex items-center gap-1">
+        {stages.map((stage, index) => (
+          <li
+            key={stage}
+            aria-current={index === current ? "step" : undefined}
+            className="flex min-w-0 flex-1 items-center gap-1"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 w-full rounded-full ${
+                index < current
+                  ? "bg-[color:var(--ok-fg)]"
+                  : index === current
+                    ? "bg-[color:var(--accent)]"
+                    : "bg-[color:var(--line)]"
+              }`}
+            />
+            <span className="sr-only">
+              {stage}{index === current ? " — current stage" : index < current ? " — done" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-[13px] text-[color:var(--ink-muted)]">
+        Stage <strong className="font-semibold text-[color:var(--ink)]">{current + 1} of {stages.length}</strong>
+        {" \u00b7 "}
+        <span className="font-semibold text-[color:var(--accent)]">{stages[current] ?? order.status}</span>
+      </p>
+    </div>
   );
 }
 
