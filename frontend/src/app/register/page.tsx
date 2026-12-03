@@ -41,7 +41,7 @@ export default function RegisterPage() {
   }
 
   const inputClass = "w-full rounded-md border border-[color:var(--line-strong)] px-4 py-3 text-base text-[color:var(--ink)] focus:outline-2 focus:outline-blue-600";
-  return <main className="flex min-h-screen items-center justify-center px-4 py-8">
+  return <main className="laundry-background flex min-h-screen items-center justify-center px-4 py-8">
     <section className="w-full max-w-md rounded-md border border-[color:var(--line)] bg-white p-6 shadow-sm sm:p-8">
       <WashEaseMark className="mx-auto mb-3 h-11 w-11" />
       <h1 className="text-[18px] font-bold text-[color:var(--ink)]">Create your WashEase account</h1>

@@ -103,7 +103,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-12">
+    <main className="laundry-background flex min-h-screen items-center justify-center px-6 py-12">
       <section className="w-full max-w-md">
         <div className="mb-5 text-center">
           <WashEaseMark className="mx-auto mb-3 h-11 w-11" />

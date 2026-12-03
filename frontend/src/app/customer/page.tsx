@@ -354,7 +354,7 @@ export default function CustomerPage() {
   const featuredOrder = activeOrders[0];
 
   return (
-    <main className="min-h-screen">
+    <main className="laundry-background min-h-screen">
       <header className="border-b border-[color:var(--line)] bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">

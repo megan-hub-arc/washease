@@ -22,17 +22,51 @@ type AdminShellProps = {
 };
 
 
-const navigation: { label: string; href: string; icon: IconName }[] = [
-  { label: "Overview", href: "/dashboard", icon: "home" },
-  { label: "Orders", href: "/orders", icon: "orders" },
-  { label: "Deliveries", href: "/deliveries", icon: "deliveries" },
-  { label: "Customers", href: "/customers", icon: "people" },
-  { label: "Riders", href: "/riders", icon: "people" },
-  { label: "Payments", href: "/payments", icon: "payments" },
-  { label: "Reports", href: "/reports", icon: "reports" },
-  { label: "Zones", href: "/zones", icon: "zones" },
-  { label: "Settings", href: "/settings", icon: "settings" },
+/*
+ * Nine destinations is too many to scan as one list, so they are grouped by
+ * what the person came to do. The first group has no heading because Overview
+ * is where everyone lands.
+ */
+const navigation: {
+  heading?: string;
+  items: { label: string; href: string; icon: IconName; description: string }[];
+}[] = [
+  {
+    items: [
+      { label: "Overview", href: "/dashboard", icon: "home", description: "Today's workload and what needs doing next" },
+    ],
+  },
+  {
+    heading: "Laundry",
+    items: [
+      { label: "Orders", href: "/orders", icon: "orders", description: "Confirm bookings, record weights, move orders along" },
+      { label: "Deliveries", href: "/deliveries", icon: "deliveries", description: "Prioritised queue, batches and rider runs" },
+    ],
+  },
+  {
+    heading: "People",
+    items: [
+      { label: "Customers", href: "/customers", icon: "people", description: "Customer records, addresses and booking history" },
+      { label: "Riders", href: "/riders", icon: "riders", description: "Who is available, who is out, who is due back" },
+    ],
+  },
+  {
+    heading: "Money",
+    items: [
+      { label: "Payments", href: "/payments", icon: "payments", description: "Outstanding balances and collected payments" },
+      { label: "Reports", href: "/reports", icon: "reports", description: "Bookings and revenue over a chosen period" },
+    ],
+  },
+  {
+    heading: "Setup",
+    items: [
+      { label: "Zones", href: "/zones", icon: "zones", description: "Service area bands measured from the shop" },
+      { label: "Settings", href: "/settings", icon: "settings", description: "Services, prices and what customers can book" },
+    ],
+  },
 ];
+
+const allNavItems = navigation.flatMap(group => group.items);
 
 
 export default function AdminShell({
@@ -198,6 +232,8 @@ export default function AdminShell({
     .slice(0, 2)
     .toUpperCase();
 
+  const pageDescription = allNavItems.find(item => item.href === pathname)?.description;
+
   function isActive(href: string) {
     return pathname === href;
   }
@@ -230,24 +266,31 @@ export default function AdminShell({
         </Link>
 
         <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-2 py-3">
-          {navigation.map(item => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              onClick={() => setSidebarOpen(false)}
-              className={`relative mb-0.5 flex min-h-10 items-center gap-2.5 rounded-[6px] px-2.5 text-[13px] ${
-                isActive(item.href)
-                  ? "bg-[color:var(--accent-tint)] font-medium text-[color:var(--accent)]"
-                  : "text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--ink)]"
-              }`}
-            >
-              {isActive(item.href) && (
-                <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-[color:var(--accent)]" />
+          {navigation.map(group => (
+            <div key={group.heading ?? "primary"} className={group.heading ? "mt-4" : ""}>
+              {group.heading && (
+                <p className="eyebrow px-2.5 pb-1.5">{group.heading}</p>
               )}
-              <WorkspaceIcon name={item.icon} className="h-[18px] w-[18px] shrink-0" />
-              {item.label}
-            </Link>
+              {group.items.map(item => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`relative mb-0.5 flex min-h-10 items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-[13px] ${
+                    isActive(item.href)
+                      ? "bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]"
+                      : "text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--ink)]"
+                  }`}
+                >
+                  {isActive(item.href) && (
+                    <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[color:var(--accent)]" />
+                  )}
+                  <WorkspaceIcon name={item.icon} className="h-[18px] w-[18px] shrink-0" />
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -263,7 +306,7 @@ export default function AdminShell({
 
       <div className="lg:pl-56">
         <header className="sticky top-0 z-20 flex min-h-13 items-center justify-between gap-4 border-b border-[color:var(--line)] bg-white px-4 py-2 sm:px-6">
-          <div className={`flex items-center gap-2.5 ${headerContent ? "min-w-0 flex-1 max-w-md" : "min-w-0"}`}>
+          <div className={`flex items-center gap-2.5 ${headerContent ? "min-w-0 flex-1 max-w-2xl" : "min-w-0"}`}>
             <button
               type="button"
               aria-label="Toggle navigation"
@@ -274,7 +317,14 @@ export default function AdminShell({
             >
               <WorkspaceIcon name="menu" className="h-4 w-4" />
             </button>
-            <h1 className={`shrink-0 text-[15px] font-semibold tracking-[-0.01em] ${headerContent ? "hidden sm:block" : ""}`}>{title}</h1>
+            <span className={`min-w-0 shrink-0 ${headerContent ? "hidden sm:block" : ""}`}>
+              <h1 className="text-[15px] font-semibold leading-tight tracking-[-0.015em]">{title}</h1>
+              {pageDescription && (
+                <span className="block truncate text-[11.5px] leading-tight text-[color:var(--ink-faint)]">
+                  {pageDescription}
+                </span>
+              )}
+            </span>
             {headerContent}
           </div>
 
