@@ -37,13 +37,12 @@ class AuthController extends Controller
         ]);
 
         $user = DB::transaction(function () use ($validated): User {
-            $user = User::create([
+            $user = User::createInRole([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
-                'role' => 'customer',
                 'password' => $validated['password'],
-            ]);
+            ], 'customer');
 
             $address = Address::create([
                 'user_id' => $user->id,

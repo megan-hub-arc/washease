@@ -63,10 +63,10 @@ class CustomerController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
         $customer = DB::transaction(function () use ($validated) {
-            $customer = User::create([
+            $customer = User::createInRole([
                 'name' => $validated['name'], 'email' => $validated['email'] ?? null,
-                'phone' => $validated['phone'], 'password' => $validated['password'], 'role' => 'customer',
-            ]);
+                'phone' => $validated['phone'], 'password' => $validated['password'],
+            ], 'customer');
             $customer->addresses()->create([
                 'label' => $validated['label'] ?? 'Home', 'address' => $validated['address'],
                 'zone' => $validated['zone'] ?? null, 'notes' => $validated['notes'] ?? null,

@@ -150,4 +150,27 @@ class SecurityBoundaryTest extends TestCase
             ->assertHeader('Retry-After')
             ->assertJsonPath('message', 'Too many requests. Wait a moment and try again.');
     }
+
+    public function test_a_role_cannot_be_set_through_any_request(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        Sanctum::actingAs($customer);
+
+        // Not through the profile a customer owns.
+        $this->putJson('/api/customer/profile', [
+            'name' => 'Still A Customer',
+            'email' => 'still@example.test',
+            'phone' => '09171234567',
+            'role' => 'admin',
+        ])->assertOk();
+
+        $this->assertSame('customer', $customer->fresh()->role);
+
+        // Nor by writing straight to the model with request-shaped input, which
+        // is how a future endpoint would most plausibly let it slip through.
+        $customer->fill(['name' => 'Renamed', 'role' => 'admin'])->save();
+
+        $this->assertSame('customer', $customer->fresh()->role);
+        $this->assertSame('Renamed', $customer->fresh()->name);
+    }
 }
