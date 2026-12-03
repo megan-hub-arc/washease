@@ -167,19 +167,25 @@ class OrderController extends Controller
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             abort_if($order->delivery_run_id !== null, 422, 'Weight cannot be changed after delivery assignment.');
             abort_if($order->payment_status === 'Paid', 422, 'Weight cannot be changed after payment confirmation.');
-            $order->load('service');
+            $order->load(['service', 'services']);
 
             abort_unless(
-                $order->service,
+                $order->service || $order->services->isNotEmpty(),
                 422,
                 'This order does not have a configured service.'
             );
 
             $weight = (float) $validated['weight'];
 
-            $totalAmount = $order->service->pricing_type === 'per_kg'
-                ? $weight * (float) $order->service->rate
-                : (float) $order->service->rate;
+            // Price from the order's own recorded lines, which hold the rates
+            // that applied when it was placed. Orders taken before services
+            // became selectable have no lines and fall back to their single
+            // service at its current rate, exactly as before.
+            $totalAmount = $order->services->isNotEmpty()
+                ? $order->amountForWeight($weight)
+                : ($order->service->pricing_type === 'per_kg'
+                    ? $weight * (float) $order->service->rate
+                    : (float) $order->service->rate);
 
             $order->update([
                 'weight' => $weight,

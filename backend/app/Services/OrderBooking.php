@@ -16,10 +16,31 @@ class OrderBooking
     {
         return [
             'address_id' => ['required', 'integer', 'exists:addresses,id'],
-            'service_id' => ['required', 'integer', 'exists:services,id'],
+            // Either a single service or a list of them. The single form is
+            // what every existing client sends; the list is how a customer
+            // combines wash, dry, fold and deliver.
+            'service_id' => ['required_without:service_ids', 'integer', 'exists:services,id'],
+            'service_ids' => ['required_without:service_id', 'array', 'min:1'],
+            'service_ids.*' => ['integer', 'exists:services,id'],
             'notes' => ['nullable', 'string', 'max:500'],
             'payment_preference' => ['required', 'in:Cash,GCash'],
         ] + self::timingRules();
+    }
+
+    /**
+     * The chosen services, in the order given, with duplicates dropped.
+     *
+     * @return array<int, int>
+     */
+    public static function chosenServiceIds(array $validated): array
+    {
+        $ids = $validated['service_ids'] ?? [];
+
+        if ($ids === [] && isset($validated['service_id'])) {
+            $ids = [$validated['service_id']];
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
     }
 
     public static function timingRules(): array
@@ -55,20 +76,49 @@ class OrderBooking
                     'address_id' => ['The selected address is no longer available. Refresh your addresses and choose a current address.'],
                 ]);
             }
-            $service = Service::whereKey($validated['service_id'])->where('is_active', true)->firstOrFail();
+            $chosenIds = self::chosenServiceIds($validated);
+            $services = Service::whereIn('id', $chosenIds)
+                ->where('is_active', true)
+                ->get()
+                ->sortBy(fn (Service $service) => array_search($service->id, $chosenIds, true))
+                ->values();
 
-            return $customer->orders()->create([
+            // Matches what firstOrFail() did for the single-service path: an
+            // inactive or missing service is a 404, not a validation error.
+            abort_unless($services->count() === count($chosenIds), 404);
+
+            // Anything charged per kilo cannot be priced until the laundry is
+            // weighed, so only the fixed lines are known at booking.
+            $fixedTotal = $services
+                ->where('pricing_type', 'fixed')
+                ->sum(fn (Service $service) => (float) $service->rate);
+
+            $order = $customer->orders()->create([
                 'address_id' => $address->id,
-                'service_id' => $service->id,
+                // Kept in step with the first chosen service so that every
+                // existing query and report reading service_id still works.
+                'service_id' => $services->first()->id,
                 'order_number' => 'WS-'.strtoupper(Str::random(8)),
-                'service_type' => $service->name,
+                'service_type' => $services->pluck('name')->implode(' + '),
                 'weight' => null,
-                'total_amount' => $service->pricing_type === 'fixed' ? $service->rate : 0,
+                'total_amount' => round($fixedTotal, 2),
                 'status' => 'Pending',
                 'notes' => $validated['notes'] ?? null,
                 'payment_preference' => $validated['payment_preference'],
                 'requested_at' => now(),
-            ] + $times)->fresh();
+            ] + $times);
+
+            $order->services()->attach(
+                $services->mapWithKeys(fn (Service $service) => [
+                    $service->id => [
+                        'name' => $service->name,
+                        'pricing_type' => $service->pricing_type,
+                        'rate' => $service->rate,
+                    ],
+                ])->all()
+            );
+
+            return $order->fresh();
         });
     }
 }
