@@ -12,7 +12,9 @@ export type IntakeCustomer = {
   addresses: { id: number; label: string | null; address: string; delivery_zone: { id: number; name: string; priority_order: number; is_active: boolean } | null }[];
   orders: { id: number; order_number: string; status: string; payment_status: string; total_amount: string | number | null }[];
 };
-type Service = { id: number; name: string; pricing_type: string; rate: string };
+import ServicePicker from "@/components/ServicePicker";
+
+type Service = { id: number; name: string; pricing_type: string; rate: string; is_delivery?: boolean };
 const input = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100";
 const button = "rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50";
 const blankAddress = { label: "Home", address: "", zone: "", notes: "" };
@@ -24,7 +26,7 @@ export default function StaffCustomerIntake({ customers, onSaved }: { customers:
   const [address, setAddress] = useState(blankAddress);
   const [addingAddress, setAddingAddress] = useState(false);
   const [addressId, setAddressId] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [serviceIds, setServiceIds] = useState<number[]>([]);
   const [preference, setPreference] = useState("Cash");
   const [requestedTimes, setRequestedTimes] = useState({ pickup: "", delivery: "" });
   const [notes, setNotes] = useState("");
@@ -36,7 +38,7 @@ export default function StaffCustomerIntake({ customers, onSaved }: { customers:
   const [message, setMessage] = useState("");
   const [createdOrder, setCreatedOrder] = useState<{ id: number; order_number: string } | null>(null);
   const customer = customers.find(item => String(item.id) === customerId);
-  const service = services.find(item => String(item.id) === serviceId);
+  const chosenServices = services.filter(item => serviceIds.includes(item.id));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +80,7 @@ export default function StaffCustomerIntake({ customers, onSaved }: { customers:
   async function createOrder(event: FormEvent) {
     event.preventDefault(); if (!customer) return; setBusy(true); setError(""); setMessage(""); setCreatedOrder(null);
     try {
-      const data = await send(`/staff/customers/${customer.id}/orders`, { address_id: Number(addressId), service_id: Number(serviceId), payment_preference: preference, notes, pickup_requested_at: requestTimestamp(requestedTimes.pickup), delivery_requested_at: requestTimestamp(requestedTimes.delivery) });
+      const data = await send(`/staff/customers/${customer.id}/orders`, { address_id: Number(addressId), service_ids: serviceIds, payment_preference: preference, notes, pickup_requested_at: requestTimestamp(requestedTimes.pickup), delivery_requested_at: requestTimestamp(requestedTimes.delivery) });
       onSaved({ ...customer, orders: [data.order, ...customer.orders] }); setCreatedOrder(data.order); setNotes(""); setRequestedTimes({ pickup: "", delivery: "" }); setMode(null);
       setMessage(`Order ${data.order.order_number} created for ${customer.name}. Continue in Manage Order to record weight and processing progress.`);
     } catch (error) { setError(error instanceof Error ? error.message : "Could not create order."); }
@@ -122,12 +124,13 @@ export default function StaffCustomerIntake({ customers, onSaved }: { customers:
           {!customer.addresses.length && <p className="text-sm text-amber-800">Save an address before creating this order.</p>}
           {serviceError && <p role="alert" className="text-sm text-red-700">{serviceError} <button type="button" className="underline" onClick={() => setServiceRevision(value => value + 1)}>Retry services</button></p>}
           {!serviceError && services.length === 0 && <p className="text-sm text-amber-800">No active services are available. Add or activate a service in Settings before booking.</p>}
-          <div className="grid gap-4 md:grid-cols-2"><label className="text-sm font-medium">Laundry service<select required disabled={busy} className={input} value={serviceId} onChange={event => setServiceId(event.target.value)}><option value="">Choose service</option>{services.map(service => <option key={service.id} value={service.id}>{service.name} · ₱{Number(service.rate).toFixed(2)} {service.pricing_type === "per_kg" ? "per kg" : "per order"}</option>)}</select></label>
+          <ServicePicker services={services} selectedIds={serviceIds} onChange={setServiceIds} disabled={busy} idPrefix="intake-service" />
+          <div className="grid gap-4 md:grid-cols-2">
           <label className="text-sm font-medium">Preferred payment method<select disabled={busy} className={input} value={preference} onChange={event => setPreference(event.target.value)}><option>Cash</option><option>GCash</option></select></label></div>
           <RequestedTimeFields value={requestedTimes} onChange={setRequestedTimes} disabled={busy} />
           <label className="block text-sm font-medium">Laundry instructions (optional)<textarea disabled={busy} maxLength={500} className={input} value={notes} onChange={event => setNotes(event.target.value)} /></label>
-          <p className="text-sm text-slate-600">{service?.pricing_type === "fixed" ? `Order charge: ₱${Number(service.rate).toFixed(2)}.` : "Final charge is calculated after staff records the laundry weight."} Payment remains unpaid until staff records an actual collection.</p>
-          <div className="flex gap-2"><button disabled={busy || !addressId || !serviceId || !!serviceError} className={`${button} bg-blue-600 text-white`}>{busy ? "Creating…" : `Create order for ${customer.name}`}</button><button type="button" disabled={busy} className={button} onClick={() => setMode(null)}>Cancel</button></div>
+          <p className="text-sm text-slate-600">{chosenServices.some(item => item.pricing_type === "per_kg") ? "Final charge is calculated after staff records the laundry weight." : "Charged as shown above."} Payment remains unpaid until staff records an actual collection.</p>
+          <div className="flex gap-2"><button disabled={busy || !addressId || serviceIds.length === 0 || !!serviceError} className={`${button} bg-blue-600 text-white`}>{busy ? "Creating…" : `Create order for ${customer.name}`}</button><button type="button" disabled={busy} className={button} onClick={() => setMode(null)}>Cancel</button></div>
         </form>}
       </>}
     </div>}

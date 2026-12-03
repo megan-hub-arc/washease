@@ -1,6 +1,7 @@
 "use client";
 
 import LaundryIllustration from "@/components/LaundryIllustration";
+import ServicePicker from "@/components/ServicePicker";
 
 import WorkspaceIcon from "@/components/WorkspaceIcon";
 import CustomerLiveUpdates from "@/components/CustomerLiveUpdates";
@@ -77,7 +78,7 @@ export default function CustomerPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const [selectedAddressId, setSelectedAddressId] = useState("");
-  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>([]);
   const [paymentPreference, setPaymentPreference] = useState("Cash");
   const [requestedTimes, setRequestedTimes] = useState({ pickup: "", delivery: "" });
   const [bookingNotes, setBookingNotes] = useState("");
@@ -221,8 +222,8 @@ export default function CustomerPage() {
     setError("");
     setSuccess("");
 
-    if (!selectedAddressId || !selectedServiceId) {
-      setError("Please select an address and laundry service.");
+    if (!selectedAddressId || selectedServiceIds.length === 0) {
+      setError("Please select an address and at least one service.");
       return;
     }
 
@@ -245,7 +246,7 @@ export default function CustomerPage() {
         },
         body: JSON.stringify({
           address_id: Number(selectedAddressId),
-          service_id: Number(selectedServiceId),
+          service_ids: selectedServiceIds,
           payment_preference: paymentPreference,
           notes: bookingNotes.trim() || null,
           pickup_requested_at: requestTimestamp(requestedTimes.pickup),
@@ -288,7 +289,7 @@ export default function CustomerPage() {
       ]);
 
       setSelectedAddressId("");
-      setSelectedServiceId("");
+      setSelectedServiceIds([]);
       setBookingNotes("");
       setRequestedTimes({ pickup: "", delivery: "" });
 
@@ -463,42 +464,13 @@ export default function CustomerPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="booking-service"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Laundry service
-                </label>
-
-                <select
-                  id="booking-service"
-                  value={selectedServiceId}
-                  onChange={(event) =>
-                    setSelectedServiceId(event.target.value)
-                  }
-                  disabled={
-                    isBooking || services.length === 0
-                  }
-                  required
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
-                >
-                  <option value="">
-                    Select a service
-                  </option>
-
-                  {services.map((service) => (
-                    <option
-                      key={service.id}
-                      value={service.id}
-                    >
-                      {service.name} — ₱
-                      {Number(service.rate).toFixed(2)}
-                      {service.pricing_type === "per_kg"
-                        ? "/kg"
-                        : " fixed"}
-                    </option>
-                  ))}
-                </select>
+                <ServicePicker
+                  services={services}
+                  selectedIds={selectedServiceIds}
+                  onChange={setSelectedServiceIds}
+                  disabled={isBooking || services.length === 0}
+                  idPrefix="booking-service"
+                />
               </div>
             </div>
 
