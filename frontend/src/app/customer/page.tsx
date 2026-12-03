@@ -1,6 +1,6 @@
 "use client";
 
-import ServicePicker, { glyphFor } from "@/components/ServicePicker";
+import ServicePicker from "@/components/ServicePicker";
 
 import { WashEaseMark } from "@/components/Wordmark";
 import WorkspaceIcon from "@/components/WorkspaceIcon";
@@ -58,6 +58,8 @@ export default function CustomerPage() {
   const router = useRouter();
 
   const [section, setSection] = useState("Home");
+  const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [highlightedOrders, setHighlightedOrders] = useState<number[]>([]);
   useEffect(() => {
     if (!highlightedOrders.length) return;
@@ -365,20 +367,53 @@ export default function CustomerPage() {
 
           </div>
 
+          {/* Signing out belongs with the rest of the account, not in the
+              header where it is the most prominent thing on every screen. */}
           <button
             type="button"
-            onClick={handleLogout}
-            className="rounded-md border border-[color:var(--line-strong)] px-4 py-2 text-sm font-medium text-[color:var(--ink)] hover:bg-[color:var(--surface-hover)]"
+            onClick={() => { setSection("Account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+            aria-current={section === "Account" ? "page" : undefined}
+            className="flex h-10 items-center gap-2 rounded-full border border-[color:var(--line-strong)] py-1 pl-1 pr-3 hover:bg-[color:var(--surface-hover)]"
           >
-            Sign out
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--accent-tint)] text-[12px] font-bold text-[color:var(--accent)]">
+              {(user?.name ?? "?").split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase()}
+            </span>
+            <span className="text-sm font-medium text-[color:var(--ink)]">Account</span>
           </button>
         </div>
       </header>
 
       <div className="mx-auto max-w-3xl space-y-5 px-5 pt-6 pb-28">
-        <section hidden={section !== "Home"} className="laundry-welcome flex items-center justify-between gap-3">
-          <div className="min-w-0"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-[color:var(--accent)]">Your laundry, in order</p><h2 className="break-words text-[18px] font-bold tracking-tight text-[color:var(--ink)]">Hi, {user?.name.split(" ")[0] ?? "there"}</h2>
-          <p className="mt-1 text-sm text-[color:var(--ink-muted)]">Here’s the latest on your laundry.</p></div>
+        <section hidden={section !== "Home"} className="laundry-welcome flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[color:var(--accent)]">Your laundry, in order</p>
+            <h2 className="break-words text-[18px] font-bold tracking-tight text-[color:var(--ink)]">Hi, {user?.name.split(" ")[0] ?? "there"}</h2>
+            <p className="mt-1 text-sm text-[color:var(--ink-muted)]">Here’s the latest on your laundry.</p>
+          </div>
+
+          {/* Updates live behind the bell rather than in a card of their own,
+              so the first screen stays the order and the booking button. */}
+          <button
+            type="button"
+            aria-expanded={updatesOpen}
+            aria-controls="customer-updates"
+            onClick={() => setUpdatesOpen(open => !open)}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition ${
+              updatesOpen
+                ? "border-[color:var(--accent)] bg-[color:var(--accent)] text-white"
+                : "border-[color:var(--accent-line)] bg-white text-[color:var(--accent)]"
+            }`}
+          >
+            <span className="sr-only">
+              {unreadCount > 0 ? `${unreadCount} unread order updates` : "Order updates"}
+            </span>
+            <WorkspaceIcon name="bell" className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-[color:var(--bad-fg)] px-1 text-[10px] font-bold leading-[18px] text-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
         </section>
 
         {error && (
@@ -394,12 +429,25 @@ export default function CustomerPage() {
         )}
 
 
-        <div hidden={section !== "Account"}>{user && <CustomerAccount user={user} addresses={addresses} onProfileSaved={setUser} onAddressesSaved={(updated) => {
-          setAddresses(updated);
-          if (!updated.some(address => String(address.id) === selectedAddressId)) setSelectedAddressId("");
-        }} />}</div>
+        <div hidden={section !== "Account"} className="space-y-5">
+          {user && <CustomerAccount user={user} addresses={addresses} onProfileSaved={setUser} onAddressesSaved={(updated) => {
+            setAddresses(updated);
+            if (!updated.some(address => String(address.id) === selectedAddressId)) setSelectedAddressId("");
+          }} />}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-[color:var(--line-strong)] bg-white px-5 font-semibold text-[color:var(--ink)] hover:bg-[color:var(--surface-hover)]"
+          >
+            <WorkspaceIcon name="signOut" className="h-5 w-5" />
+            Sign out
+          </button>
+        </div>
 
         <section hidden={section !== "Home"} className="space-y-5">
+          {/* The reason anyone opens this app comes first. */}
+          <button type="button" onClick={() => setSection("Book")} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[color:var(--accent)] px-5 py-3 font-semibold text-white hover:bg-[color:var(--accent-hover)]"><WorkspaceIcon name="plus" className="h-5 w-5" />Book a pickup</button>
           {featuredOrder ? <article className={`rounded-md border bg-white p-5 shadow-sm ${highlightedOrders.includes(featuredOrder.id) ? "border-[color:#7fc3a3] ring-2 ring-[color:#c4e2d3]" : "border-[color:var(--line)]"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-[15px] font-semibold">Your active order</h3><span className="rounded bg-[color:var(--accent-tint)] px-3 py-1.5 text-xs font-semibold text-[color:var(--accent)]">{featuredOrder.delivery_run?.status === "Started" ? "Out on delivery" : featuredOrder.status}</span></div>
             <p className="mt-2 text-sm text-[color:var(--ink-faint)]">{featuredOrder.order_number} · {featuredOrder.service_type}</p>
@@ -407,13 +455,22 @@ export default function CustomerPage() {
             <div className="mt-5 border-t border-[color:var(--line)] pt-4"><p className="text-xs text-[color:var(--ink-faint)]">Requested delivery</p><p className="mt-1 text-sm font-semibold">{requestedTimeLabel(featuredOrder.delivery_requested_at)}</p><p className="mt-1 text-xs text-[color:var(--ink-faint)]">Your requested time; contact the shop to confirm arrangements.</p></div>
             <button type="button" onClick={() => setSection("Orders")} className="mt-4 min-h-11 w-full rounded-md border border-[color:var(--accent-line)] px-4 text-sm font-semibold text-[color:var(--accent)]">View order details{activeOrders.length > 1 ? ` and ${activeOrders.length - 1} other active orders` : ""} →</button>
           </article> : <article className="rounded-md border border-[color:var(--line)] bg-white p-6"><h3 className="text-[15px] font-semibold">Ready for your next laundry day?</h3><p className="mt-2 text-sm leading-6 text-[color:var(--ink-muted)]">No active orders. Book a pickup, or open Orders to review your previous laundry.</p></article>}
-          <button type="button" onClick={() => setSection("Book")} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[color:var(--accent)] px-5 py-3 font-semibold text-white hover:bg-[color:var(--accent-hover)]"><WorkspaceIcon name="plus" className="h-5 w-5" />Book a pickup</button>
 
         </section>
         {/* Order updates belong beside the orders they are about, not on the
             booking form or the price list. */}
-        <div hidden={section !== "Home" && section !== "Orders"}>
-          {user && <CustomerLiveUpdates compact={section === "Home"} onOrdersUpdated={setOrders} onOrderChanges={setHighlightedOrders} />}
+        <div
+          id="customer-updates"
+          hidden={section === "Home" ? !updatesOpen : section !== "Orders"}
+        >
+          {user && (
+            <CustomerLiveUpdates
+              compact={section === "Home"}
+              onOrdersUpdated={setOrders}
+              onOrderChanges={setHighlightedOrders}
+              onUnreadCount={setUnreadCount}
+            />
+          )}
         </div>
         <section hidden={section !== "Book"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
           <div className="mb-5">
@@ -530,51 +587,6 @@ export default function CustomerPage() {
           </form>
         </section>
 
-        <section hidden={section !== "Services"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
-          <div className="mb-5">
-            <h3 className="text-[15px] font-semibold text-[color:var(--ink)]">
-              Laundry services
-            </h3>
-
-            <p className="mt-1 text-sm text-[color:var(--ink-faint)]">
-              Current services and pricing available for booking.
-            </p>
-          </div>
-
-          {services.length === 0 ? (
-            <p className="text-sm text-[color:var(--ink-faint)]">
-              No laundry services are currently available.
-            </p>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {services.map((service) => (
-                <div
-                  key={service.id}
-                  className="flex items-start gap-3 rounded-md border border-[color:var(--line)] p-4"
-                >
-                  {/* Same glyph the booking picker uses, so a service looks
-                      like itself wherever the customer meets it. */}
-                  <span className="service-glyph" aria-hidden="true">
-                    <WorkspaceIcon name={glyphFor(service)} className="h-[17px] w-[17px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                  <p className="font-semibold text-[color:var(--ink)]">
-                    {service.name}
-                  </p>
-
-                  <p className="mt-1 text-sm text-[color:var(--ink-faint)]">
-                    ₱{Number(service.rate).toFixed(2)}
-                    {service.pricing_type === "per_kg"
-                      ? " per kg"
-                      : " fixed price"}
-                  </p>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
         <section hidden={section !== "Orders"} className="rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm">
           <h3 className="text-[15px] font-semibold text-[color:var(--ink)]">
             Track your orders
@@ -609,9 +621,12 @@ export default function CustomerPage() {
 
                   <OrderProgress order={order} />
                   <div>
-                    <p className="text-sm font-medium text-[color:var(--ink)]">
-                      {order.delivery_run?.status === "Started" && order.status !== "Delivered" ? "Out on delivery" : order.status}
-                    </p>
+                    {/* The ladder above already marks the stage; this line is
+                        only worth printing when the rider is actually out,
+                        which the stage list cannot show. */}
+                    {order.delivery_run?.status === "Started" && order.status !== "Delivered" && (
+                      <p className="text-sm font-medium text-[color:var(--accent)]">Out on delivery now</p>
+                    )}
 
                     <p className="text-sm text-[color:var(--ink-faint)]">
                       {order.weight
@@ -628,12 +643,11 @@ export default function CustomerPage() {
         </section>
       </div>
       <nav aria-label="Customer navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--line)] bg-white pb-[env(safe-area-inset-bottom)] shadow-lg">
-        <div className="mx-auto grid max-w-3xl grid-cols-5">
+        <div className="mx-auto grid max-w-3xl grid-cols-4">
           {([
             { label: "Home", icon: "home" },
             { label: "Book", icon: "plus" },
             { label: "Orders", icon: "orders" },
-            { label: "Services", icon: "wash" },
             { label: "Account", icon: "people" },
           ] as const).map(item => {
             const active = section === item.label;

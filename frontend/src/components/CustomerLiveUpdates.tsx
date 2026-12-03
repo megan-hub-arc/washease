@@ -10,13 +10,16 @@ import { requestedTimeLabel } from "@/lib/requested-times";
 
 type Notice = { id: string; read_at: string | null; created_at: string; data: { order_id: number; order_number: string; message: string } };
 
-export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersUpdated, onOrderChanges, compact = false }: { onOrdersUpdated: (orders: T[]) => void; onOrderChanges?: (ids: number[]) => void; compact?: boolean }) {
+export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersUpdated, onOrderChanges, onUnreadCount, compact = false }: { onOrdersUpdated: (orders: T[]) => void; onOrderChanges?: (ids: number[]) => void; onUnreadCount?: (count: number) => void; compact?: boolean }) {
   const router = useRouter();
   const previous = useRef<FeedbackOrder[] | null>(null);
   const [update, setUpdate] = useState<{ message: string; orderIds: number[] } | null>(null);
   const [liveConnected, setLiveConnected] = useState(false);
   const [notifications, setNotifications] = useState<Notice[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  // The count is drawn twice: here, and on whatever bell summons this panel.
+  useEffect(() => { onUnreadCount?.(unreadCount); }, [unreadCount, onUnreadCount]);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);
