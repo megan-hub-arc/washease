@@ -13,6 +13,7 @@ use App\Services\ZoneResolver;
 use App\Services\ZtlpaScheduler;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Demonstration data for Hydro Wash Laundry Shop, Butuan City.
@@ -116,9 +117,16 @@ class DemoSeeder extends Seeder
 
         $resolver = new ZoneResolver();
         $addresses = collect($customers)->map(function (array $row) use ($password, $resolver) {
+            // Every customer carries a reachable number and address, which is
+            // what the system now requires of anyone signing up.
             $customer = User::updateOrCreate(
                 ['phone' => $row[1]],
-                ['name' => $row[0], 'role' => 'customer', 'password' => $password]
+                [
+                    'name' => $row[0],
+                    'email' => Str::slug($row[0], '.').'@customers.test',
+                    'role' => 'customer',
+                    'password' => $password,
+                ]
             );
 
             $address = Address::updateOrCreate(

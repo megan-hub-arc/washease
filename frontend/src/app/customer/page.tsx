@@ -373,12 +373,14 @@ export default function CustomerPage() {
             type="button"
             onClick={() => { setSection("Account"); window.scrollTo({ top: 0, behavior: "instant" }); }}
             aria-current={section === "Account" ? "page" : undefined}
-            className="flex h-10 items-center gap-2 rounded-full border border-[color:var(--line-strong)] py-1 pl-1 pr-3 hover:bg-[color:var(--surface-hover)]"
+            className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
+              section === "Account"
+                ? "border-[color:var(--accent)] bg-[color:var(--accent)] text-white"
+                : "border-[color:var(--line-strong)] bg-white text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-hover)]"
+            }`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--accent-tint)] text-[12px] font-bold text-[color:var(--accent)]">
-              {(user?.name ?? "?").split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase()}
-            </span>
-            <span className="text-sm font-medium text-[color:var(--ink)]">Account</span>
+            <span className="sr-only">Your account</span>
+            <WorkspaceIcon name="people" className="h-5 w-5" />
           </button>
         </div>
       </header>
@@ -643,12 +645,11 @@ export default function CustomerPage() {
         </section>
       </div>
       <nav aria-label="Customer navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[color:var(--line)] bg-white pb-[env(safe-area-inset-bottom)] shadow-lg">
-        <div className="mx-auto grid max-w-3xl grid-cols-4">
+        <div className="mx-auto grid max-w-3xl grid-cols-3">
           {([
             { label: "Home", icon: "home" },
             { label: "Book", icon: "plus" },
             { label: "Orders", icon: "orders" },
-            { label: "Account", icon: "people" },
           ] as const).map(item => {
             const active = section === item.label;
             const openCount = orders.filter(order => order.status !== "Delivered").length;

@@ -26,7 +26,8 @@ class CustomerController extends Controller
         $request->merge(['phone' => PhilippineMobile::normalize($request->input('phone'))]);
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'string', 'email:rfc', 'max:255', 'regex:/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/', Rule::unique('users')->ignore($request->user()->id)],
+            // Order confirmations are sent here, so a customer cannot clear it.
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'regex:/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/', Rule::unique('users')->ignore($request->user()->id)],
             // The rider rings this number, so a customer cannot clear it.
             'phone' => ['required', 'string', PhilippineMobile::RULE, Rule::unique('users', 'phone')->ignore($request->user()->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
