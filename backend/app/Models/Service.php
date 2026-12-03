@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'pricing_type',
     'rate',
+    'is_delivery',
     'is_active',
 ])]
 class Service extends Model
@@ -23,6 +24,7 @@ class Service extends Model
     {
         return [
             'rate' => 'decimal:2',
+            'is_delivery' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

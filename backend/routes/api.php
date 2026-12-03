@@ -11,10 +11,14 @@ use App\Http\Controllers\DeliveryZoneController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\RiderDeliveryController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ZoneMapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+// The barangays the shop has pinned, so a person signing up picks one that
+// already has a location rather than typing a name that resolves to nothing.
+Route::get('/barangays', [ZoneMapController::class, 'publicBarangays']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -62,6 +66,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/staff/delivery-zones', [DeliveryZoneController::class, 'store']);
     Route::put('/staff/delivery-zones/{deliveryZone}', [DeliveryZoneController::class, 'update']);
     Route::put('/staff/addresses/{address}/zone', [DeliveryZoneController::class, 'assignAddress']);
+
+    Route::get('/staff/zone-map', [ZoneMapController::class, 'show']);
+    Route::put('/staff/shop-location', [ZoneMapController::class, 'updateShop']);
+    Route::post('/staff/barangays', [ZoneMapController::class, 'storeBarangay']);
+    Route::delete('/staff/barangays/{barangay}', [ZoneMapController::class, 'destroyBarangay']);
 
     Route::post('/staff/riders', [DeliveryRunController::class, 'storeRider']);
     Route::put('/staff/riders/{rider}', [DeliveryRunController::class, 'updateRider']);

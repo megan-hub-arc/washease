@@ -190,84 +190,84 @@ export default function SettingsPage() {
     <AdminShell title="Settings">
       <div className="mx-auto max-w-7xl space-y-6">
 {error && (
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div role="alert" className="rounded-md border border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-4 py-3 text-sm text-[color:var(--bad-fg)]">
             {error}
           </div>
         )}
 
         {success && (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div role="status" className="rounded-md border border-[color:#c4e2d3] bg-[color:var(--ok-bg)] px-4 py-3 text-sm text-[color:var(--ok-fg)]">
             {success}
           </div>
         )}
 
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-          <div className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
-            <div className="border-b border-slate-200 px-5 py-4">
-              <h2 className="font-semibold text-[#0f172a]">
+          <div className="overflow-hidden rounded-md border border-[color:var(--line)] bg-white">
+            <div className="border-b border-[color:var(--line)] px-3 py-2.5">
+              <h2 className="font-semibold text-[color:var(--ink)]">
                 Laundry Services
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-[color:var(--ink-muted)]">
                 Active services are available in customer booking.
               </p>
             </div>
 
             {isLoading ? (
-              <p className="p-5 text-sm text-[#64748b]">
+              <p className="p-5 text-sm text-[color:var(--ink-muted)]">
                 Loading services...
               </p>
             ) : services.length === 0 ? (
-              <p className="p-5 text-sm text-[#64748b]">
+              <p className="p-5 text-sm text-[color:var(--ink-muted)]">
                 No services configured.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-[#64748b]">
+                  <thead className="bg-[color:var(--surface-sunken)] text-xs uppercase tracking-wide text-[color:var(--ink-muted)]">
                     <tr>
-                      <th scope="col" className="px-5 py-3">Service</th>
-                      <th scope="col" className="px-5 py-3">Pricing</th>
-                      <th scope="col" className="px-5 py-3">Rate</th>
-                      <th scope="col" className="px-5 py-3">Status</th>
-                      <th scope="col" className="px-5 py-3 text-right">Action</th>
+                      <th scope="col" className="px-3 py-2">Service</th>
+                      <th scope="col" className="px-3 py-2">Pricing</th>
+                      <th scope="col" className="px-3 py-2">Rate</th>
+                      <th scope="col" className="px-3 py-2">Status</th>
+                      <th scope="col" className="px-3 py-2 text-right">Action</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[color:var(--line)]">
                     {services.map((service) => (
                       <tr key={service.id}>
-                        <td className="px-5 py-4 font-medium text-[#0f172a]">
+                        <td className="px-3 py-2.5 font-medium text-[color:var(--ink)]">
                           {service.name}
                         </td>
 
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-3 py-2.5 text-[color:var(--ink-muted)]">
                           {service.pricing_type === "per_kg"
                             ? "Per kilogram"
                             : "Fixed"}
                         </td>
 
-                        <td className="px-5 py-4 text-[#0f172a]">
+                        <td className="px-3 py-2.5 text-[color:var(--ink)]">
                           ₱{Number(service.rate).toFixed(2)}
                           {service.pricing_type === "per_kg" ? "/kg" : ""}
                         </td>
 
-                        <td className="px-5 py-4">
+                        <td className="px-3 py-2.5">
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                               service.is_active
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
+                                ? "bg-[color:var(--ok-bg)] text-[color:var(--ok-fg)]"
+                                : "bg-[color:var(--surface-hover)] text-[color:var(--ink-faint)]"
                             }`}
                           >
                             {service.is_active ? "Active" : "Inactive"}
                           </span>
                         </td>
 
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-3 py-2.5 text-right">
                           <button
                             type="button"
                             onClick={() => { editService(service); document.getElementById("service-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}
-                            className="rounded-lg border border-[#cfe0ef] px-3 py-1.5 text-xs font-medium text-blue-700"
+                            className="rounded border border-[color:var(--accent-line)] px-3 py-1.5 text-xs font-medium text-[color:var(--accent)]"
                           >
                             Edit
                           </button>
@@ -283,15 +283,15 @@ export default function SettingsPage() {
           <form
             id="service-form"
             onSubmit={saveService}
-            className="h-fit rounded-2xl border border-[#e2e8f0] bg-white p-5"
+            className="h-fit rounded-md border border-[color:var(--line)] bg-white p-5"
           >
-            <h2 className="font-semibold text-[#0f172a]">
+            <h2 className="font-semibold text-[color:var(--ink)]">
               {editingId === null ? "Add Service" : "Edit Service"}
             </h2>
 
             <div className="mt-5 space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                <span className="mb-1.5 block text-xs font-medium text-[color:var(--ink-muted)]">
                   Service name
                 </span>
 
@@ -304,12 +304,12 @@ export default function SettingsPage() {
                     }))
                   }
                   placeholder="Example: Wash & Dry"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none"
+                  className="w-full rounded border border-[color:var(--line-strong)] px-3 py-2.5 text-sm outline-none"
                 />
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                <span className="mb-1.5 block text-xs font-medium text-[color:var(--ink-muted)]">
                   Pricing type
                 </span>
 
@@ -323,7 +323,7 @@ export default function SettingsPage() {
                         | "fixed",
                     }))
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                  className="w-full rounded border border-[color:var(--line-strong)] bg-white px-3 py-2.5 text-sm"
                 >
                   <option value="per_kg">Per kilogram</option>
                   <option value="fixed">Fixed price</option>
@@ -331,7 +331,7 @@ export default function SettingsPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                <span className="mb-1.5 block text-xs font-medium text-[color:var(--ink-muted)]">
                   {form.pricing_type === "per_kg" ? "Rate per kilogram (₱)" : "Price per order (₱)"}
                 </span>
 
@@ -346,11 +346,11 @@ export default function SettingsPage() {
                       rate: event.target.value,
                     }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none"
+                  className="w-full rounded border border-[color:var(--line-strong)] px-3 py-2.5 text-sm outline-none"
                 />
               </label>
 
-              <label className="flex items-center gap-2 text-sm text-[#475569]">
+              <label className="flex items-center gap-2 text-sm text-[color:var(--ink-muted)]">
                 <input
                   type="checkbox"
                   checked={form.is_active}
@@ -365,12 +365,12 @@ export default function SettingsPage() {
               </label>
             </div>
 
-            <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{form.rate && Number(form.rate) >= 0 ? form.pricing_type === "per_kg" ? `Example: 5 kg × ₱${Number(form.rate).toFixed(2)} = ₱${(Number(form.rate) * 5).toFixed(2)}` : `Each order costs ₱${Number(form.rate).toFixed(2)}` : "Enter a rate to preview the charge."} {form.is_active ? "Customers can book this service." : "This service is hidden from new bookings."}</p>
+            <p className="mt-4 rounded bg-[color:var(--surface-sunken)] p-3 text-sm text-[color:var(--ink-muted)]">{form.rate && Number(form.rate) >= 0 ? form.pricing_type === "per_kg" ? `Example: 5 kg × ₱${Number(form.rate).toFixed(2)} = ₱${(Number(form.rate) * 5).toFixed(2)}` : `Each order costs ₱${Number(form.rate).toFixed(2)}` : "Enter a rate to preview the charge."} {form.is_active ? "Customers can book this service." : "This service is hidden from new bookings."}</p>
             <div className="mt-5 flex gap-2">
               <button
                 type="submit"
                 disabled={isSaving}
-                className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded bg-[color:var(--accent)] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
               >
                 {isSaving
                   ? "Saving..."
@@ -383,7 +383,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-600"
+                  className="rounded border border-[color:var(--line-strong)] px-4 py-2.5 text-sm text-[color:var(--ink-muted)]"
                 >
                   Cancel
                 </button>

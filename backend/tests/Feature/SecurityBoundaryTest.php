@@ -120,7 +120,7 @@ class SecurityBoundaryTest extends TestCase
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson('/api/register', [])->assertUnprocessable();
         }
-        $details = ['name' => 'Blocked', 'email' => 'blocked@example.test', 'password' => 'test-password', 'password_confirmation' => 'test-password'];
+        $details = ['name' => 'Blocked', 'email' => 'blocked@example.test', 'phone' => '09171234567', 'address' => 'Purok 2, Tandang Sora', 'barangay' => 'Tandang Sora (Bgy. 12)', 'password' => 'test-password', 'password_confirmation' => 'test-password'];
 
         $this->postJson('/api/register', $details)->assertTooManyRequests()->assertHeader('Retry-After')
             ->assertJsonPath('message', 'Too many registration attempts. Wait one minute and try again.');
@@ -131,5 +131,46 @@ class SecurityBoundaryTest extends TestCase
         $this->postJson('/api/register', $details)->assertCreated()->assertJsonPath('user.role', 'customer');
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    public function test_an_authenticated_client_cannot_hammer_the_api_without_limit(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        Sanctum::actingAs($customer);
+
+        // The ceiling sits far above what the interface does in a minute, so a
+        // legitimate session never meets it; a script reading the API as fast
+        // as it can, does.
+        for ($call = 0; $call < 180; $call++) {
+            $this->getJson('/api/orders')->assertOk();
+        }
+
+        $this->getJson('/api/orders')
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('message', 'Too many requests. Wait a moment and try again.');
+    }
+
+    public function test_a_role_cannot_be_set_through_any_request(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        Sanctum::actingAs($customer);
+
+        // Not through the profile a customer owns.
+        $this->putJson('/api/customer/profile', [
+            'name' => 'Still A Customer',
+            'email' => 'still@example.test',
+            'phone' => '09171234567',
+            'role' => 'admin',
+        ])->assertOk();
+
+        $this->assertSame('customer', $customer->fresh()->role);
+
+        // Nor by writing straight to the model with request-shaped input, which
+        // is how a future endpoint would most plausibly let it slip through.
+        $customer->fill(['name' => 'Renamed', 'role' => 'admin'])->save();
+
+        $this->assertSame('customer', $customer->fresh()->role);
+        $this->assertSame('Renamed', $customer->fresh()->name);
     }
 }

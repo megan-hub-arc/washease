@@ -44,7 +44,11 @@ class ZtlpaScheduler
                 return $order->status === 'Ready for Delivery'
                     && $order->delivery_run_id === null
                     && (float) $order->weight > 0
-                    && $order->address?->deliveryZone?->is_active;
+                    && $order->address?->deliveryZone?->is_active
+                    // Delivery is a service the customer can decline. An order
+                    // that did not buy it is collected at the shop and must not
+                    // take up space in a rider's run.
+                    && $order->includesDelivery();
             })
             ->sort(function (Order $a, Order $b) {
                 $zoneA = $a->address->deliveryZone->priority_order;

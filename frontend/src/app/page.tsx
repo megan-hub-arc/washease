@@ -1,8 +1,8 @@
 "use client";
 
-import LaundryIllustration from "@/components/LaundryIllustration";
 
 import PasswordInput from "@/components/PasswordInput";
+import { WashEaseMark } from "@/components/Wordmark";
 
 import Link from "next/link";
 import { API_URL } from "@/lib/api";
@@ -103,26 +103,26 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen laundry-background flex items-center justify-center px-6 py-12">
+    <main className="laundry-background flex min-h-screen items-center justify-center px-6 py-12">
       <section className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <LaundryIllustration className="mx-auto mb-3 h-32 w-48" />
+        <div className="mb-5 text-center">
+          <WashEaseMark className="mx-auto mb-3 h-11 w-11" />
 
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Welcome to WashEase
+          <h1 className="display text-[22px] font-bold tracking-[-0.03em] text-[color:var(--ink)]">
+            Wash<span className="text-[color:var(--accent)]">Ease</span>
           </h1>
 
-          <p className="mt-2 text-sm text-slate-600">
-            Laundry pickup and delivery made simple.
+          <p className="mt-1 text-[13px] text-[color:var(--ink-muted)]">
+            Laundry pickup and delivery, booked and tracked
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="rounded-md border border-[color:var(--line)] bg-white p-8 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[color:var(--ink)]"
               >
                 Email or phone number
               </label>
@@ -138,14 +138,14 @@ export default function Home() {
                 placeholder="you@example.com or 09123456789"
                 required
                 disabled={isLoading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-md border border-[color:var(--line-strong)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none transition focus:border-[color:var(--accent)] focus:ring-2 focus:ring-[color:var(--accent-tint)] disabled:bg-[color:var(--surface-hover)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-[color:var(--ink)]"
               >
                 Password
               </label>
@@ -160,14 +160,14 @@ export default function Home() {
                 placeholder="Enter your password"
                 required
                 disabled={isLoading}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-md border border-[color:var(--line-strong)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none transition focus:border-[color:var(--accent)] focus:ring-2 focus:ring-[color:var(--accent-tint)] disabled:bg-[color:var(--surface-hover)]"
               />
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="rounded-md border border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-4 py-3 text-sm text-[color:var(--bad-fg)]"
               >
                 {error}
               </div>
@@ -176,21 +176,21 @@ export default function Home() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-blue-400"
+              className="w-full rounded-md bg-[color:var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[color:var(--accent-hover)] active:bg-[color:var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[color:var(--surface-hover)] disabled:text-[color:var(--ink-faint)]"
             >
               {isLoading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-[color:var(--ink-muted)]">
             New to WashEase?{" "}
-            <Link href="/register" className="font-semibold text-blue-600 underline hover:text-blue-700">
+            <Link href="/register" className="font-semibold text-[color:var(--accent)] underline hover:text-[color:var(--accent)]">
               Create an account
             </Link>
           </p>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
+        <p className="mt-6 text-center text-xs text-[color:var(--ink-faint)]">
           WashEase Laundry Pickup & Delivery Management System
         </p>
       </section>

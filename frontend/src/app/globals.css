@@ -1,108 +1,511 @@
 @import "tailwindcss";
 
+/*
+ * WashEase — a laundry service's own software.
+ *
+ * The shop's blue, kept as it was. Soft sky tones for the surfaces a customer
+ * meets, one strong blue for anything the shop acts on, and a consistent corner
+ * radius so cards, controls and badges belong to the same family. The laundry
+ * feeling comes from the colour and the rounding, not from stacking decoration
+ * on top of the data.
+ */
+
+@font-face {
+  font-family: "Jakarta";
+  src: url("/fonts/Jakarta.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterVar";
+  src: url("/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --muted: #64748b;
-  --border: #e2e8f0;
+  /* Surfaces: warm, so white cards read as pressed linen rather than as paper
+     on a screen. */
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-sunken: #f8fafc;
+  --surface-hover: #f1f5f9;
+
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-faint: #64748b;
+
+  /* Water: the one colour the shop acts in. */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #60a5fa;
+  --accent-tint: #eff6ff;
+  --accent-line: #bfdbfe;
+
+  /* Honey: attention, never decoration. */
+  --honey: #b45309;
+  --honey-tint: #fffbeb;
+
+  --ok-fg: #15803d;
+  --ok-bg: #f0fdf4;
+  --warn-fg: #b45309;
+  --warn-bg: #fffbeb;
+  --bad-fg: #b91c1c;
+  --bad-bg: #fef2f2;
+  --hold-fg: #6d28d9;
+  --hold-bg: #f5f3ff;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+
+  --font-display: "Jakarta", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "InterVar", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-pop: 0 12px 30px -12px rgba(15, 23, 42, 0.25);
+
+  /* Retained for existing utility references. */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-dark: var(--accent-hover);
+  --muted: var(--ink-muted);
+  --border: var(--line);
 }
 
-* {
-  box-sizing: border-box;
+/*
+ * Everything below sits in Tailwind's own cascade layers. Unlayered CSS
+ * beats layered CSS regardless of specificity, so a bare `button { color:
+ * inherit }` here would silently defeat every text-colour utility in the
+ * app — which it did, until a white button label came out as dark ink.
+ */
+
+@layer base {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings, figures and the wordmark carry the brand voice. */
+  h1, h2, h3, .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Figures line up in columns: weights, pesos, counts, run loads. */
+  table,
+  .num,
+  input[type="number"],
+  input[type="date"],
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--accent);
+  }
+
+  :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /*
+   * The 44px minimum and the visible focus ring come from the usability
+   * evaluation and are kept deliberately; only their appearance changed.
+   */
+  .staff-workspace :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .staff-workspace button:not(:disabled),
+  .staff-workspace summary {
+    cursor: pointer;
+  }
+
+  .staff-workspace button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .staff-workspace #main-content :is(button, select, input:not([type="checkbox"]):not([type="radio"])) {
+    min-height: 44px;
+  }
+
+  .staff-workspace #main-content :is(input, select, textarea) {
+    max-width: 100%;
+  }
+
+  .staff-workspace #main-content button {
+    transition: background-color 130ms ease, border-color 130ms ease;
+  }
+
+  .staff-workspace #main-content tbody tr:hover {
+    background-color: var(--surface-hover);
+  }
+
+  .staff-workspace #main-content th {
+    white-space: nowrap;
+  }
+
+  .staff-workspace #main-content summary {
+    min-height: 44px;
+    display: list-item;
+    align-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .staff-workspace :is(button, aside) { transition: none; }
+  }
 }
 
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
+@layer components {
+  /* ---- Surfaces ---------------------------------------------------------- */
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist), Arial, Helvetica, sans-serif;
-}
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-.staff-workspace :is(button, a, input, select, textarea):focus-visible {
-  outline: 3px solid #2563eb;
-  outline-offset: 3px;
-}
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
 
-.staff-workspace button:not(:disabled),
-.staff-workspace summary {
-  cursor: pointer;
-}
+  /*
+   * The shop band: the one place the brand speaks at full volume. A soft wash of
+   * water colour, with the day's state set in the display face.
+   */
+  .shop-band {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(96, 165, 250, 0.22), transparent 62%),
+      linear-gradient(103deg, #dbeafe 0%, #eff6ff 52%, var(--surface) 100%);
+    padding: 1rem 1.125rem;
+  }
 
-.staff-workspace button:disabled {
-  cursor: not-allowed;
-}
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
 
-:is(button, a, input, select, textarea, summary):focus-visible {
-  outline: 3px solid #2563eb;
-  outline-offset: 3px;
-}
+  .eyebrow-accent { color: var(--accent); }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
+  /* A section rule that labels a group without shouting. */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.75rem;
+  }
 
-/* Shared staff controls: touch targets and table feedback across operational pages. */
-.staff-workspace #main-content :is(button, select, input:not([type="checkbox"]):not([type="radio"])) {
-  min-height: 44px;
-}
-.staff-workspace #main-content :is(input, select, textarea) {
-  max-width: 100%;
-}
-.staff-workspace #main-content button {
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-.staff-workspace #main-content button:disabled {
-  opacity: 0.55;
-}
-.staff-workspace #main-content tbody tr:hover {
-  background-color: #f8fafc;
-}
-.staff-workspace #main-content th {
-  white-space: nowrap;
-}
-.staff-workspace #main-content summary {
-  min-height: 44px;
-  display: list-item;
-  align-content: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .staff-workspace :is(button, aside) { transition: none; }
-}
+  .section-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
 
-/* Laundry-inspired surfaces: static bubbles keep text and controls distraction-free. */
-.laundry-background {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(circle at 94% 8%, transparent 0 42px, #93c5fd 43px 46px, transparent 46px),
-    radial-gradient(circle at 85% 3%, #dbeafe 0 22px, transparent 23px),
-    radial-gradient(circle at 5% 65%, transparent 0 62px, #7dd3fc 63px 66px, transparent 66px),
-    linear-gradient(145deg, #dbeafe 0%, #f8fafc 48%, #e0f2fe 100%);
-  background-attachment: fixed;
-}
-.laundry-welcome {
-  border: 1px solid #93c5fd;
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  background-color: #dbeafe;
-  background-image:
-    radial-gradient(circle at 96% 12%, #eff6ff 0 36px, #93c5fd 37px 40px, transparent 40px),
-    radial-gradient(circle at 88% 90%, #bfdbfe 0 20px, transparent 21px);
+  /* ---- Figures ----------------------------------------------------------- */
+
+  /*
+   * A metric reads as a figure with a coloured spine, not as a tinted tile with
+   * a decorative icon. The spine carries the state; the number carries the news.
+   */
+  .metric {
+    position: relative;
+    display: block;
+    padding: 0.875rem 1rem 0.875rem 1.125rem;
+    background: var(--surface);
+  }
+
+  .metric::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.875rem;
+    bottom: 0.875rem;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--spine, var(--line-strong));
+  }
+
+  .metric:hover { background: var(--surface-sunken); }
+
+  .metric-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.25rem;
+  }
+
+  .metric-hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--ink-faint);
+    margin-top: 0.1875rem;
+  }
+
+  /* ---- Status ------------------------------------------------------------ */
+
+  .pill {
+    display: inline-block;
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .pill-ok      { background: var(--ok-bg);      color: var(--ok-fg); }
+  .pill-warn    { background: var(--warn-bg);    color: var(--warn-fg); }
+  .pill-bad     { background: var(--bad-bg);     color: var(--bad-fg); }
+  .pill-hold    { background: var(--hold-bg);    color: var(--hold-fg); }
+  .pill-info    { background: var(--accent-tint); color: var(--accent); }
+  .pill-honey   { background: var(--honey-tint); color: var(--honey); }
+  .pill-neutral {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* ---- Controls ---------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--accent); color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+  .btn-quiet {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-quiet:hover:not(:disabled) { background: var(--surface-hover); }
+
+  .btn-link { color: var(--accent); font-weight: 500; }
+  .btn-link:hover { text-decoration: underline; }
+
+  .input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0 0.625rem;
+    min-height: 36px;
+    font-size: 0.8125rem;
+  }
+
+  .input:focus { border-color: var(--accent); }
+
+  .field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  /* ---- Tables ------------------------------------------------------------ */
+
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8125rem;
+  }
+
+  .grid-table thead th {
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .grid-table tbody td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.625rem 0.75rem;
+    vertical-align: middle;
+  }
+
+  .grid-table tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- Services ---------------------------------------------------------- */
+
+  /*
+   * A service is a thing with a price, so it is laid out like a menu line: the
+   * name, what it costs, and whether that cost is per kilo or per order — which
+   * is the distinction customers actually get wrong.
+   */
+  .service-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.6875rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 130ms ease, background-color 130ms ease;
+  }
+
+  .service-option:hover { border-color: var(--accent-line); }
+
+  .service-option[data-chosen="true"] {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+  }
+
+  .service-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .service-option[data-chosen="true"] .service-glyph {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  .service-price {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-unit {
+    font-size: 0.6875rem;
+    color: var(--ink-faint);
+  }
+
+  /*
+   * The laundry surfaces. Soft suds drawn as wide, low-contrast rings well away
+   * from where text and controls sit, so the page keeps its character without
+   * competing with anything the customer has to read.
+   */
+  .laundry-background {
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(circle at 93% 6%, transparent 0 54px, rgba(147, 197, 253, 0.55) 55px 60px, transparent 61px),
+      radial-gradient(circle at 86% 2%, rgba(219, 234, 254, 0.85) 0 26px, transparent 27px),
+      radial-gradient(circle at 4% 70%, transparent 0 74px, rgba(125, 211, 252, 0.45) 75px 80px, transparent 81px),
+      radial-gradient(circle at 12% 88%, rgba(224, 242, 254, 0.8) 0 34px, transparent 35px),
+      linear-gradient(145deg, #dbeafe 0%, var(--canvas) 46%, #e0f2fe 100%);
+    background-attachment: fixed;
+  }
+
+  .laundry-welcome {
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    background-color: #eff6ff;
+    background-image:
+      radial-gradient(circle at 96% 14%, transparent 0 40px, rgba(147, 197, 253, 0.6) 41px 45px, transparent 46px),
+      radial-gradient(circle at 88% 92%, rgba(191, 219, 254, 0.75) 0 22px, transparent 23px);
+  }
+
+  /* ---- Notices ----------------------------------------------------------- */
+
+  .notice {
+    display: flex;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .notice-bad   { border-color: #f0cfcd; background: var(--bad-bg);   color: var(--bad-fg); }
+  .notice-ok    { border-color: #c2e0d2; background: var(--ok-bg);    color: var(--ok-fg); }
+  .notice-warn  { border-color: #eddcb4; background: var(--warn-bg);  color: var(--warn-fg); }
+  .notice-info  { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent); }
 }

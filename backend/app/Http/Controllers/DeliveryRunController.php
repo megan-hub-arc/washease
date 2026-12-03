@@ -43,11 +43,11 @@ class DeliveryRunController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
         ]);
-        $rider = User::create([
-            ...$data, 'role' => 'rider',
+        $rider = User::createInRole([
+            ...$data,
             'email' => 'rider-'.Str::uuid().'@riders.invalid',
             'password' => Str::random(64),
-        ]);
+        ], 'rider');
 
         return response()->json(['id' => $rider->id, 'message' => 'Rider added.'], 201);
     }

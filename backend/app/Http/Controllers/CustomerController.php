@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\PhilippineMobile;
 use App\Services\OrderBooking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,12 +23,18 @@ class CustomerController extends Controller
     public function updateProfile(Request $request)
     {
         abort_unless($request->user()->role === 'customer', 403);
+        $request->merge(['phone' => PhilippineMobile::normalize($request->input('phone'))]);
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'required_without:phone', 'email', 'max:255', Rule::unique('users')->ignore($request->user()->id)],
-            'phone' => ['nullable', 'required_without:email', 'string', 'regex:/^\+?[0-9]{7,15}$/', Rule::unique('users', 'phone')->ignore($request->user()->id)],
+            // Order confirmations are sent here, so a customer cannot clear it.
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'regex:/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/', Rule::unique('users')->ignore($request->user()->id)],
+            // The rider rings this number, so a customer cannot clear it.
+            'phone' => ['required', 'string', PhilippineMobile::RULE, Rule::unique('users', 'phone')->ignore($request->user()->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'current_password' => ['required_with:password', 'string'],
+        ], [
+            'phone.regex' => 'Enter a Philippine mobile number, for example 09171234567.',
+            'email.regex' => 'Enter a complete email address, for example you@example.com.',
         ]);
         if (! empty($validated['password']) && ! Hash::check($validated['current_password'], $request->user()->password)) {
             throw ValidationException::withMessages(['current_password' => ['Your current password is incorrect.']]);
@@ -44,10 +51,11 @@ class CustomerController extends Controller
     public function staffStore(Request $request)
     {
         $this->ensureStaffOrAdmin($request);
+        $request->merge(['phone' => PhilippineMobile::normalize($request->input('phone'))]);
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'regex:/^\+?[0-9]{7,15}$/', 'unique:users,phone'],
+            'email' => ['nullable', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'string', PhilippineMobile::RULE, 'unique:users,phone'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'address' => ['required', 'string', 'max:500'],
             'label' => ['nullable', 'string', 'max:50'],
@@ -55,10 +63,10 @@ class CustomerController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
         $customer = DB::transaction(function () use ($validated) {
-            $customer = User::create([
+            $customer = User::createInRole([
                 'name' => $validated['name'], 'email' => $validated['email'] ?? null,
-                'phone' => $validated['phone'], 'password' => $validated['password'], 'role' => 'customer',
-            ]);
+                'phone' => $validated['phone'], 'password' => $validated['password'],
+            ], 'customer');
             $customer->addresses()->create([
                 'label' => $validated['label'] ?? 'Home', 'address' => $validated['address'],
                 'zone' => $validated['zone'] ?? null, 'notes' => $validated['notes'] ?? null,

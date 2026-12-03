@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'user_id',
@@ -46,6 +47,48 @@ class Order extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    /**
+     * Every service on this order. The name, pricing type and rate on each row
+     * are what applied when the order was placed, not what the shop charges
+     * today.
+     */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class)
+            ->withPivot(['name', 'pricing_type', 'rate'])
+            ->withTimestamps();
+    }
+
+    /**
+     * What this order costs at a given weight, from its own recorded lines.
+     */
+    public function amountForWeight(float $weight): float
+    {
+        return round(
+            $this->services->sum(
+                fn (Service $service) => $service->pivot->pricing_type === 'per_kg'
+                    ? $weight * (float) $service->pivot->rate
+                    : (float) $service->pivot->rate
+            ),
+            2
+        );
+    }
+
+    /**
+     * Whether this order is meant to be delivered.
+     *
+     * An order recorded before services became selectable has no lines of its
+     * own; those were all delivery orders, so they stay deliverable.
+     */
+    public function includesDelivery(): bool
+    {
+        if ($this->services->isEmpty()) {
+            return true;
+        }
+
+        return $this->services->contains(fn (Service $service) => (bool) $service->is_delivery);
     }
 
     public function deliveryRun(): BelongsTo

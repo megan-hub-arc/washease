@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Address;
 use App\Models\User;
+use App\Services\ZoneResolver;
+use App\Support\PhilippineMobile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -11,20 +15,50 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        // Written in any of the usual shapes; stored in one, so the unique
+        // index cannot be sidestepped by typing +63 instead of 09.
+        $request->merge(['phone' => PhilippineMobile::normalize($request->input('phone'))]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone'],
+            // `email` alone accepts 'a@b'. A customer who cannot be reached is
+            // a delivery nobody can confirm, so a real domain is required.
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'regex:/^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$/', 'unique:users,email'],
+            // Required: the rider rings this number from the gate.
+            'phone' => ['required', 'string', PhilippineMobile::RULE, 'unique:users,phone'],
+            // Required: without somewhere to collect from, an account cannot
+            // place the order it was created to place.
+            'address' => ['required', 'string', 'max:500'],
+            'barangay' => ['required', 'string', 'max:100'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'phone.regex' => 'Enter a Philippine mobile number, for example 09171234567.',
+            'email.regex' => 'Enter a complete email address, for example you@example.com.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-            'role' => 'customer',
-            'password' => $validated['password'],
-        ]);
+        $user = DB::transaction(function () use ($validated): User {
+            $user = User::createInRole([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'password' => $validated['password'],
+            ], 'customer');
+
+            $address = Address::create([
+                'user_id' => $user->id,
+                'label' => 'Home',
+                'address' => $validated['address'],
+                'zone' => $validated['barangay'],
+            ]);
+
+            // A barangay the shop has already pinned gives the address a
+            // location, and therefore a delivery band, from the first minute.
+            if ($zone = (new ZoneResolver())->resolve($address)) {
+                $address->update(['delivery_zone_id' => $zone->id]);
+            }
+
+            return $user;
+        });
 
         $token = $user->createToken('auth-token')->plainTextToken;
 

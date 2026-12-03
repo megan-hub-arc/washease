@@ -45,7 +45,7 @@ export default function PasswordInput({
         aria-label={`${visible ? "Hide" : "Show"} ${passwordLabel}`}
         aria-controls={inputId}
         onClick={() => setVisible(current => !current)}
-        className="absolute right-1 top-1/2 flex min-h-11 min-w-18 gap-1.5 px-2 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+        className="absolute right-1 top-1/2 flex min-h-11 min-w-18 gap-1.5 px-2 -translate-y-1/2 items-center justify-center rounded text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
           <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />

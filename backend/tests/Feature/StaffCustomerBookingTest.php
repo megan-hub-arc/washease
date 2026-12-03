@@ -93,21 +93,47 @@ class StaffCustomerBookingTest extends TestCase
         $this->postJson('/api/staff/customers/'.$rider->id.'/orders', [])->assertNotFound();
     }
 
-    public function test_phone_only_customer_can_change_password_only_with_correct_current_password(): void
+    public function test_a_walk_in_customer_supplies_an_email_the_first_time_they_edit_their_profile(): void
     {
+        // Staff can record a walk-in from a phone number alone. The moment that
+        // customer signs in and saves anything, an email is required, because
+        // order confirmations have nowhere else to go.
         $customer = User::factory()->create(['role' => 'customer', 'email' => null, 'phone' => '09123456789', 'password' => 'InitialPass123']);
         Sanctum::actingAs($customer);
-        $payload = ['name' => $customer->name, 'email' => null, 'phone' => $customer->phone, 'password' => 'UpdatedPass123', 'password_confirmation' => 'UpdatedPass123'];
+
+        $this->putJson('/api/customer/profile', [
+            'name' => $customer->name, 'email' => null, 'phone' => $customer->phone,
+        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        $this->putJson('/api/customer/profile', [
+            'name' => $customer->name, 'email' => 'walkin@example.test', 'phone' => $customer->phone,
+        ])->assertOk();
+
+        $this->assertSame('walkin@example.test', $customer->fresh()->email);
+    }
+
+    public function test_a_password_change_needs_the_current_password(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer', 'email' => 'walkin@example.test', 'phone' => '09123456789', 'password' => 'InitialPass123']);
+        Sanctum::actingAs($customer);
+        $payload = ['name' => $customer->name, 'email' => $customer->email, 'phone' => $customer->phone, 'password' => 'UpdatedPass123', 'password_confirmation' => 'UpdatedPass123'];
+
         $this->putJson('/api/customer/profile', $payload)->assertUnprocessable();
         $payload['current_password'] = 'WrongPass123';
         $this->putJson('/api/customer/profile', $payload)->assertUnprocessable();
         $this->assertTrue(Hash::check('InitialPass123', $customer->fresh()->password));
+
         $payload['current_password'] = 'InitialPass123';
         $this->putJson('/api/customer/profile', $payload)->assertOk();
         $this->assertTrue(Hash::check('UpdatedPass123', $customer->fresh()->password));
+
         $this->postJson('/api/login', ['login' => $customer->phone, 'password' => 'InitialPass123'])->assertUnprocessable();
         $this->postJson('/api/login', ['login' => $customer->phone, 'password' => 'UpdatedPass123'])->assertOk();
-        $this->putJson('/api/customer/profile', ['name' => $customer->name, 'email' => '', 'phone' => ''])->assertUnprocessable();
+
+        // Neither contact detail can be emptied.
+        $this->putJson('/api/customer/profile', ['name' => $customer->name, 'email' => '', 'phone' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email', 'phone']);
     }
 
     public function test_email_login_stays_compatible_and_ambiguous_phone_login_is_rejected(): void

@@ -1,12 +1,10 @@
 "use client";
 
-import LaundryIllustration from "@/components/LaundryIllustration";
-
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
 import AdminShell from "@/components/admin/AdminShell";
-import WorkspaceIcon, { type IconName } from "@/components/WorkspaceIcon";
+import WorkspaceIcon from "@/components/WorkspaceIcon";
 
 type Order = { id: number; order_number: string; status: string; weight: string | null; payment_status: string; delivery_run_id: number | null; user: { name: string }; address: { delivery_zone: { is_active: boolean } | null } | null };
 type Rider = { id: number; name: string; availability: string; current_run: { id: number; status: string; returned_at: string | null; total_load_kg: string; capacity_kg: string } | null };
@@ -100,26 +98,225 @@ export default function DashboardPage() {
   const queue = orders.map(order => ({ order, action: nextAction(order) })).filter(item => item.action);
   const filtered = queue.filter(({ order }) => `${order.order_number} ${order.user.name}`.toLowerCase().includes(search.trim().toLowerCase()));
   const ready = orders.filter(order => order.status === "Ready for Delivery" && !order.delivery_run_id).length;
-  const cards: { label: string; value: number; href: string; icon: IconName; color: string }[] = [
-    { label: "New bookings", value: orders.filter(order => order.status === "Pending").length, href: "/orders", icon: "orders", color: "bg-blue-50 text-blue-700" },
-    { label: "In processing", value: orders.filter(order => order.status === "Processing").length, href: "/orders", icon: "settings", color: "bg-amber-50 text-amber-800" },
-    { label: "Ready to assign", value: ready, href: "/deliveries", icon: "deliveries", color: "bg-emerald-50 text-emerald-800" },
-    { label: "Awaiting rider return", value: riders.filter(rider => rider.availability === "Awaiting return").length, href: "/deliveries", icon: "return", color: "bg-violet-50 text-violet-800" },
+  const cards: { label: string; value: number; href: string; hint: string; spine: string }[] = [
+    { label: "New bookings", value: orders.filter(order => order.status === "Pending").length, href: "/orders", hint: "awaiting confirmation", spine: "var(--honey)" },
+    { label: "In processing", value: orders.filter(order => order.status === "Processing").length, href: "/orders", hint: "at the shop", spine: "var(--accent-soft)" },
+    { label: "Ready to assign", value: ready, href: "/deliveries", hint: "weighed, unassigned", spine: "var(--ok-fg)" },
+    { label: "Awaiting return", value: riders.filter(rider => rider.availability === "Awaiting return").length, href: "/deliveries", hint: "riders out", spine: "var(--hold-fg)" },
   ];
-  return <AdminShell title="Overview" headerContent={<div className="w-full"><label htmlFor="work-search" className="sr-only">Search the work queue by customer or order number</label><input id="work-search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a customer or order number" className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm" /></div>}>
-    <section className="space-y-6">
-      <div className="laundry-welcome flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-4"><LaundryIllustration className="hidden h-28 w-40 sm:block" /><div><p className="mb-1 text-xs font-semibold uppercase tracking-widest text-blue-700">Overview</p><h2 className="text-3xl font-bold tracking-tight">Today’s work</h2><p className="mt-2 text-sm text-slate-600">{date || "Your laundry workspace"}</p></div></div><Link href="/customers" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700"><WorkspaceIcon name="plus" className="h-5 w-5" />New booking</Link></div>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"><p>{updatedAt ? `Last updated ${updatedAt} PHT · checks every 15 seconds while visible` : "Loading current orders and riders…"}</p><button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium">Refresh workspace</button></div>
-      {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error} {updatedAt && "Previously loaded data remains visible and may be out of date."}<button type="button" onClick={() => setRevision(value => value + 1)} className="ml-3 font-semibold underline">Retry</button></div>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(card => <Link key={card.label} href={card.href} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300"><span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.color}`}><WorkspaceIcon name={card.icon} className="h-6 w-6" /></span><span><span className="block text-sm text-slate-600">{card.label}</span><strong className="mt-1 block text-3xl tracking-tight">{loading || (error && !updatedAt) ? "—" : card.value}</strong></span><span aria-hidden="true" className="ml-auto text-slate-400">›</span></Link>)}</div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="flex flex-wrap items-center justify-between gap-3 p-5"><h3 className="text-lg font-semibold">Orders needing action</h3><Link href="/orders" className="text-sm font-semibold text-blue-700">View all orders →</Link></div>
-          {loading ? <p role="status" className="p-5 text-sm text-slate-600">Loading orders…</p> : error && !updatedAt ? <p className="p-5 text-sm text-slate-600">Order data unavailable. Retry above.</p> : !filtered.length ? <p className="p-5 text-sm text-slate-600">{search ? "No matching orders. Try another name or order number." : "No orders need action under these checks. Check Deliveries for active trips."}</p> : <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><caption className="sr-only">Orders requiring staff attention and their next action</caption><thead className="border-y border-slate-100 bg-slate-50 text-xs text-slate-600"><tr><th scope="col" className="px-5 py-3 font-medium">Customer</th><th scope="col" className="px-3 py-3 font-medium">Status</th><th scope="col" className="px-5 py-3 font-medium">Next action</th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.slice(0, 6).map(({ order, action }) => <tr key={order.id}><td className="px-5 py-4"><strong className="block font-semibold">{order.user.name}</strong><span className="mt-1 block text-xs text-slate-500">{order.order_number}</span></td><td className="px-3 py-4"><span className={`inline-block rounded-lg px-2 py-1 text-xs font-medium ${order.status === "Pending" ? "bg-amber-50 text-amber-800" : order.status === "Processing" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-800"}`}>{order.status}</span></td><td className="px-5 py-4"><Link href={action!.href} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-4 text-xs font-semibold ${order.status === "Pending" ? "bg-blue-600 text-white hover:bg-blue-700" : "border border-blue-200 text-blue-700 hover:bg-blue-50"}`}>{action!.label}</Link></td></tr>)}</tbody></table></div>}
-          {filtered.length > 6 && <p className="border-t border-slate-100 p-5 text-xs text-slate-600">Showing 6 of {filtered.length} matching orders. Open Orders for the complete list.</p>}
+  const sortedRiders = [...riders].sort((a, b) =>
+    (b.availability === "Awaiting return" ? 2 : b.availability === "Out on delivery" ? 1 : 0) -
+    (a.availability === "Awaiting return" ? 2 : a.availability === "Out on delivery" ? 1 : 0) ||
+    a.name.localeCompare(b.name));
+  const statusPill = (status: string) =>
+    status === "Pending" ? "pill pill-warn" : status === "Processing" ? "pill pill-info" : status === "Delivered" ? "pill pill-ok" : "pill pill-hold";
+
+  // The shop trades 7:30am to 7pm, so the band can say whether it is open
+  // rather than leaving staff to work that out from the clock.
+  const manilaNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+  const openMinutes = manilaNow.getHours() * 60 + manilaNow.getMinutes();
+  const isOpen = openMinutes >= 450 && openMinutes < 1140;
+
+  return (
+    <AdminShell
+      title="Overview"
+      headerContent={
+        <div className="min-w-0 flex-1">
+          <label htmlFor="work-search" className="sr-only">Search the work queue by customer or order number</label>
+          <input
+            id="work-search"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            placeholder="Search customer or order number"
+            className="input"
+          />
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        {/* The one place the brand speaks at full volume. */}
+        <section className="shop-band flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="eyebrow eyebrow-accent">Hydro Wash Laundry Shop</p>
+            <h2 className="display mt-1 text-[24px] font-bold leading-none tracking-[-0.03em]">
+              Today&rsquo;s work
+            </h2>
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[color:var(--ink-muted)]">
+              <span>{date || "\u2014"}</span>
+              <span aria-hidden="true" className="text-[color:var(--ink-faint)]">&middot;</span>
+              <span className={isOpen ? "pill pill-ok" : "pill pill-neutral"}>
+                {isOpen ? "Open until 7:00 PM" : "Closed \u00b7 opens 7:30 AM"}
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setRevision(value => value + 1)} className="btn btn-quiet">Refresh</button>
+            <Link href="/customers" className="btn btn-primary">
+              <WorkspaceIcon name="plus" className="h-4 w-4" />
+              New booking
+            </Link>
+          </div>
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="text-lg font-semibold">Delivery workspace</h3>{returnFeedback && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{returnFeedback}</p>}{returnError && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{returnError}</p>}<p className="mt-1 text-sm text-slate-600">{loading ? "Checking delivery readiness…" : `${ready} orders ready and unassigned`}</p><Link href="/deliveries" className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">Plan and track delivery runs →</Link><div className="mt-5 space-y-3">{loading ? <p className="text-sm text-slate-600">Loading rider availability…</p> : !riders.length ? <p className="text-sm text-slate-600">{error ? "Rider data unavailable." : "No riders added yet."} <Link href="/riders" className="font-semibold text-blue-700">Open Riders</Link></p> : [...riders].sort((a, b) => (b.availability === "Awaiting return" ? 2 : b.availability === "Out on delivery" ? 1 : 0) - (a.availability === "Awaiting return" ? 2 : a.availability === "Out on delivery" ? 1 : 0) || a.name.localeCompare(b.name)).slice(0, 3).map(rider => <article key={rider.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="min-w-0 break-words text-sm">{rider.name}</strong><span className={`rounded-lg px-2 py-1 text-xs font-semibold ${rider.availability === "Available" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{rider.availability}</span></div>{rider.current_run && <p className="mt-2 text-xs text-slate-600">Run #{rider.current_run.id} · {rider.current_run.total_load_kg} / {rider.current_run.capacity_kg} kg</p>}{rider.current_run && ["Started", "Completed"].includes(rider.current_run.status) && !rider.current_run.returned_at ? <div className="mt-3"><p id={`return-help-${rider.id}`} className="mb-2 text-xs leading-5 text-slate-600">{rider.current_run.status === "Started" ? "Finish all deliveries in this run before confirming return." : "Confirm only after the rider is physically back at the shop."}</p><button type="button" aria-describedby={`return-help-${rider.id}`} disabled={rider.current_run.status !== "Completed" || returningId !== null || !!error} onClick={() => { void confirmRiderReturn(rider); }} className="min-h-11 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500">{returningId === rider.id ? "Confirming return…" : "Confirm rider returned"}</button></div> : <Link href={rider.availability === "Off duty" ? "/riders" : "/deliveries"} className="mt-3 inline-block py-1 text-sm font-semibold text-blue-700">{rider.availability === "Awaiting return" ? "Review and confirm return" : rider.availability === "Available" ? "Plan a delivery" : rider.availability === "Off duty" ? "Review duty status" : "View current trips"} →</Link>}</article>)}</div><Link href="/riders" className="mt-4 inline-block text-sm font-semibold text-blue-700">View all riders →</Link></section>
+
+        <p className="-mt-1 text-[11px] text-[color:var(--ink-faint)]">
+          {updatedAt ? `Updated ${updatedAt} \u00b7 refreshes every 15 seconds while this page is visible` : "Loading\u2026"}
+        </p>
+
+        {error && (
+          <div role="alert" className="notice notice-bad">
+            <span>
+              {error} {updatedAt && "Figures below may be out of date."}{" "}
+              <button type="button" onClick={() => setRevision(value => value + 1)} className="font-semibold underline">Retry</button>
+            </span>
+          </div>
+        )}
+
+        <div>
+          <p className="section-rule eyebrow">Workload</p>
+          <div className="panel grid grid-cols-2 divide-x divide-y divide-[color:var(--line)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+            {cards.map(card => (
+              <Link
+                key={card.label}
+                href={card.href}
+                className="metric"
+                style={{ "--spine": card.spine } as React.CSSProperties}
+              >
+                <span className="eyebrow block">{card.label}</span>
+                <strong className="metric-value">
+                  {loading || (error && !updatedAt) ? "\u2014" : card.value}
+                </strong>
+                <span className="metric-hint">{card.hint}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <p className="section-rule eyebrow">In the shop</p>
+
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <section className="panel overflow-hidden">
+            <div className="panel-head">
+              <h3 className="panel-title">Orders needing action</h3>
+              <Link href="/orders" className="btn-link inline-flex items-center gap-1 text-[12px]">
+                All orders <WorkspaceIcon name="chevronRight" className="h-3 w-3" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <p role="status" className="px-4 py-6 text-[13px] text-[color:var(--ink-muted)]">Loading orders\u2026</p>
+            ) : error && !updatedAt ? (
+              <p className="px-4 py-6 text-[13px] text-[color:var(--ink-muted)]">Order data unavailable. Retry above.</p>
+            ) : !filtered.length ? (
+              <p className="px-4 py-6 text-[13px] text-[color:var(--ink-muted)]">
+                {search ? "No matching orders." : "Nothing needs action. Check Deliveries for active runs."}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="grid-table min-w-[520px]">
+                  <caption className="sr-only">Orders requiring staff attention and their next action</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Customer</th>
+                      <th scope="col">Order</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Next action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.slice(0, 8).map(({ order, action }) => (
+                      <tr key={order.id}>
+                        <td className="font-medium">{order.user.name}</td>
+                        <td className="num text-[color:var(--ink-muted)]">{order.order_number}</td>
+                        <td><span className={statusPill(order.status)}>{order.status}</span></td>
+                        <td>
+                          <Link href={action!.href} className="btn-link text-[12px]">{action!.label}</Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {filtered.length > 8 && (
+              <p className="border-t border-[color:var(--line)] px-4 py-2.5 text-[11px] text-[color:var(--ink-faint)]">
+                Showing 8 of {filtered.length}. Open Orders for the full list.
+              </p>
+            )}
+          </section>
+
+          <section className="panel overflow-hidden">
+            <div className="panel-head">
+              <h3 className="panel-title">Riders</h3>
+              <Link href="/riders" className="btn-link inline-flex items-center gap-1 text-[12px]">
+                All riders <WorkspaceIcon name="chevronRight" className="h-3 w-3" />
+              </Link>
+            </div>
+
+            <div className="border-b border-[color:var(--line)] px-4 py-2.5">
+              <p className="text-[12px] text-[color:var(--ink-muted)]">
+                {loading ? "Checking delivery readiness\u2026" : <><strong className="num font-semibold text-[color:var(--ink)]">{ready}</strong> ready and unassigned</>}
+              </p>
+              <Link href="/deliveries" className="btn btn-primary mt-2 w-full">Plan delivery runs</Link>
+            </div>
+
+            {returnFeedback && <p role="status" className="notice notice-ok m-3">{returnFeedback}</p>}
+            {returnError && <p role="alert" className="notice notice-bad m-3">{returnError}</p>}
+
+            <div className="divide-y divide-[color:var(--line)]">
+              {loading ? (
+                <p className="px-4 py-4 text-[13px] text-[color:var(--ink-muted)]">Loading rider availability\u2026</p>
+              ) : !riders.length ? (
+                <p className="px-4 py-4 text-[13px] text-[color:var(--ink-muted)]">
+                  {error ? "Rider data unavailable." : "No riders added yet."}{" "}
+                  <Link href="/riders" className="btn-link">Open Riders</Link>
+                </p>
+              ) : sortedRiders.slice(0, 4).map(rider => (
+                <article key={rider.id} className="px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong className="min-w-0 break-words text-[13px] font-medium">{rider.name}</strong>
+                    <span className={rider.availability === "Available" ? "pill pill-ok" : rider.availability === "Awaiting return" ? "pill pill-warn" : "pill pill-hold"}>
+                      {rider.availability}
+                    </span>
+                  </div>
+                  {rider.current_run && (
+                    <p className="num mt-1 text-[11px] text-[color:var(--ink-faint)]">
+                      Run #{rider.current_run.id} \u00b7 {rider.current_run.total_load_kg} / {rider.current_run.capacity_kg} kg
+                    </p>
+                  )}
+                  {rider.current_run && ["Started", "Completed"].includes(rider.current_run.status) && !rider.current_run.returned_at ? (
+                    <div className="mt-2">
+                      <p id={`return-help-${rider.id}`} className="mb-1.5 text-[11px] leading-4 text-[color:var(--ink-muted)]">
+                        {rider.current_run.status === "Started"
+                          ? "Finish all deliveries in this run before confirming return."
+                          : "Confirm only after the rider is physically back at the shop."}
+                      </p>
+                      <button
+                        type="button"
+                        aria-describedby={`return-help-${rider.id}`}
+                        disabled={rider.current_run.status !== "Completed" || returningId !== null || !!error}
+                        onClick={() => { void confirmRiderReturn(rider); }}
+                        className="btn btn-quiet"
+                      >
+                        {returningId === rider.id ? "Confirming\u2026" : "Confirm returned"}
+                      </button>
+                    </div>
+                  ) : (
+                    <Link href={rider.availability === "Off duty" ? "/riders" : "/deliveries"} className="btn-link mt-1.5 inline-block text-[12px]">
+                      {rider.availability === "Awaiting return" ? "Review return" : rider.availability === "Available" ? "Plan a delivery" : rider.availability === "Off duty" ? "Review duty status" : "View current trips"}
+                    </Link>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <p className="text-[11px] leading-4 text-[color:var(--ink-faint)]">
+          Counts cover the current workload across all booking dates. Revenue and date-based summaries are in{" "}
+          <Link href="/reports" className="btn-link">Reports</Link>.
+        </p>
       </div>
-      <p className="text-xs leading-5 text-slate-500">Counts show the current workload across all booking dates. Revenue and date-based summaries are available in <Link href="/reports" className="font-semibold text-blue-700">Reports</Link>.</p>
-    </section>
-  </AdminShell>;
+    </AdminShell>
+  );
 }

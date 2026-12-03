@@ -10,13 +10,14 @@ import { requestedTimeLabel } from "@/lib/requested-times";
 
 type Notice = { id: string; read_at: string | null; created_at: string; data: { order_id: number; order_number: string; message: string } };
 
-export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersUpdated, onOrderChanges, compact = false }: { onOrdersUpdated: (orders: T[]) => void; onOrderChanges?: (ids: number[]) => void; compact?: boolean }) {
+export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersUpdated, onOrderChanges, onUnreadCount, compact = false }: { onOrdersUpdated: (orders: T[]) => void; onOrderChanges?: (ids: number[]) => void; onUnreadCount?: (count: number) => void; compact?: boolean }) {
   const router = useRouter();
   const previous = useRef<FeedbackOrder[] | null>(null);
   const [update, setUpdate] = useState<{ message: string; orderIds: number[] } | null>(null);
   const [liveConnected, setLiveConnected] = useState(false);
   const [notifications, setNotifications] = useState<Notice[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -133,23 +134,30 @@ export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersU
     if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.focus({ preventScroll: true }); }
   }
 
-  return <section aria-label="Order notifications" className={compact ? "rounded-xl border border-slate-200 bg-white p-4" : "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"}>
+  /*
+   * The count is drawn twice: here, and on whatever bell summons this panel.
+   * This effect is declared last on purpose — the component's own data fetch
+   * must stay the first effect, which is the order its tests step through.
+   */
+  useEffect(() => { onUnreadCount?.(unreadCount); }, [unreadCount, onUnreadCount]);
+
+  return <section aria-label="Order notifications" className={compact ? "rounded-md border border-[color:var(--line)] bg-white p-4" : "rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm"}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h3 className="text-sm font-semibold text-slate-900">Order updates <span className="text-sm font-normal text-slate-600">{unreadCount} unread</span></h3><p className={compact ? "sr-only" : "mt-1 text-xs text-slate-600"}>{liveConnected ? "Live updates connected. We also check every 15 seconds." : "Automatic checks every 15 seconds while this page is visible."}{lastSynced ? ` Last checked: ${lastSynced} PHT.` : " Checking for updates…"}</p></div>
-      <button type="button" disabled={loading} onClick={() => { setLoading(true); setRevision(value => value + 1); }} className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-blue-600">Check now</button>
+      <div><h3 className="text-sm font-semibold text-[color:var(--ink)]">Order updates <span className="text-sm font-normal text-[color:var(--ink-muted)]">{unreadCount} unread</span></h3><p className={compact ? "sr-only" : "mt-1 text-xs text-[color:var(--ink-muted)]"}>{liveConnected ? "Live updates connected. We also check every 15 seconds." : "Automatic checks every 15 seconds while this page is visible."}{lastSynced ? ` Last checked: ${lastSynced} PHT.` : " Checking for updates…"}</p></div>
+      <button type="button" disabled={loading} onClick={() => { setLoading(true); setRevision(value => value + 1); }} className="min-h-11 rounded border border-[color:var(--line-strong)] px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-blue-600">Check now</button>
     </div>
-    {update && createPortal(<aside aria-label="Latest order update" className="fixed inset-x-4 top-24 z-50 mx-auto max-w-md rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl sm:left-auto sm:right-6 sm:mx-0 sm:w-96">
-      <div className="flex items-start gap-3"><span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800">✓</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-slate-900">Order updated</p><p role="status" aria-live="polite" aria-atomic="true" className="mt-1 break-words text-sm text-slate-700">{update.message}</p><button type="button" onClick={showUpdatedOrder} className="mt-2 min-h-11 rounded-lg px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50">View order →</button></div><button type="button" aria-label="Dismiss order update" onClick={() => setUpdate(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-slate-600 hover:bg-slate-50">×</button></div>
+    {update && createPortal(<aside aria-label="Latest order update" className="fixed inset-x-4 top-24 z-50 mx-auto max-w-md rounded-md border border-[color:#c4e2d3] bg-white p-4 shadow-xl sm:left-auto sm:right-6 sm:mx-0 sm:w-96">
+      <div className="flex items-start gap-3"><span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--ok-bg)] font-bold text-[color:var(--ok-fg)]">✓</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[color:var(--ink)]">Order updated</p><p role="status" aria-live="polite" aria-atomic="true" className="mt-1 break-words text-sm text-[color:var(--ink)]">{update.message}</p><button type="button" onClick={showUpdatedOrder} className="mt-2 min-h-11 rounded px-3 text-sm font-semibold text-[color:var(--accent)] hover:bg-[color:var(--accent-tint)]">View order →</button></div><button type="button" aria-label="Dismiss order update" onClick={() => setUpdate(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-[16px] text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-sunken)]">×</button></div>
     </aside>, document.body)}
-    {error && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error} We retry every 15 seconds.</p>}
-    {readError && <p role="alert" className="mt-3 text-sm text-red-700">{readError}</p>}
+    {error && <p role="status" className="mt-3 rounded bg-[color:var(--warn-bg)] p-3 text-sm text-[color:var(--warn-fg)]">{error} We retry every 15 seconds.</p>}
+    {readError && <p role="alert" className="mt-3 text-sm text-[color:var(--bad-fg)]">{readError}</p>}
     <details className={compact ? "mt-2" : "mt-4"}>
-      <summary className="cursor-pointer text-sm font-semibold text-blue-800">View saved notifications</summary>
-      {loading ? <p className="mt-3 text-sm text-slate-600">Loading updates…</p> : !notifications.length ? <p className="mt-3 text-sm text-slate-600">No notifications yet. New bookings and staff updates will appear here.</p> : <ul className="mt-3 space-y-3">{notifications.map(notice => <li key={notice.id} className={`rounded-xl border p-4 ${notice.read_at ? "border-slate-200" : "border-blue-200 bg-blue-50"}`}>
-        <p className="text-sm font-semibold text-slate-900">{notice.data.order_number}{!notice.read_at && <span className="ml-2 text-xs text-blue-800">Unread</span>}</p><p className="mt-1 text-sm text-slate-700">{notice.data.message}</p><p className="mt-2 text-xs text-slate-600">{requestedTimeLabel(notice.created_at)}</p>
-        <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => { window.dispatchEvent(new CustomEvent("washease:show-customer-order", { detail: notice.data.order_id })); window.setTimeout(() => openOrder(notice.data.order_id), 0); }} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">View order</button>{!notice.read_at && <button type="button" disabled={readingId !== null} onClick={() => markRead(notice.id)} className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm disabled:opacity-50">{readingId === notice.id ? "Saving…" : "Mark as read"}</button>}</div>
+      <summary className="cursor-pointer text-sm font-semibold text-[color:var(--accent)]">View saved notifications</summary>
+      {loading ? <p className="mt-3 text-sm text-[color:var(--ink-muted)]">Loading updates…</p> : !notifications.length ? <p className="mt-3 text-sm text-[color:var(--ink-muted)]">No notifications yet. New bookings and staff updates will appear here.</p> : <ul className="mt-3 space-y-3">{notifications.map(notice => <li key={notice.id} className={`rounded-md border p-4 ${notice.read_at ? "border-[color:var(--line)]" : "border-[color:var(--accent-line)] bg-[color:var(--accent-tint)]"}`}>
+        <p className="text-sm font-semibold text-[color:var(--ink)]">{notice.data.order_number}{!notice.read_at && <span className="ml-2 text-xs text-[color:var(--accent)]">Unread</span>}</p><p className="mt-1 text-sm text-[color:var(--ink)]">{notice.data.message}</p><p className="mt-2 text-xs text-[color:var(--ink-muted)]">{requestedTimeLabel(notice.created_at)}</p>
+        <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => { window.dispatchEvent(new CustomEvent("washease:show-customer-order", { detail: notice.data.order_id })); window.setTimeout(() => openOrder(notice.data.order_id), 0); }} className="rounded border border-[color:var(--line-strong)] bg-white px-3 py-2 text-sm">View order</button>{!notice.read_at && <button type="button" disabled={readingId !== null} onClick={() => markRead(notice.id)} className="rounded border border-[color:var(--accent-line)] bg-white px-3 py-2 text-sm disabled:opacity-50">{readingId === notice.id ? "Saving…" : "Mark as read"}</button>}</div>
       </li>)}</ul>}
-      {lastPage > 1 && <div className="mt-4 flex items-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage(value => value - 1)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Newer</button><span className="text-xs">Page {page} of {lastPage}</span><button type="button" disabled={page >= lastPage} onClick={() => setPage(value => value + 1)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Older</button></div>}
+      {lastPage > 1 && <div className="mt-4 flex items-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage(value => value - 1)} className="rounded border px-3 py-2 text-sm disabled:opacity-50">Newer</button><span className="text-xs">Page {page} of {lastPage}</span><button type="button" disabled={page >= lastPage} onClick={() => setPage(value => value + 1)} className="rounded border px-3 py-2 text-sm disabled:opacity-50">Older</button></div>}
     </details>
   </section>;
 }
