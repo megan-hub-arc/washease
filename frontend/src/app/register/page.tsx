@@ -2,6 +2,7 @@
 
 
 import PasswordInput from "@/components/PasswordInput";
+import { WashEaseMark } from "@/components/Wordmark";
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
@@ -42,10 +43,7 @@ export default function RegisterPage() {
   const inputClass = "w-full rounded-md border border-[color:var(--line-strong)] px-4 py-3 text-base text-[color:var(--ink)] focus:outline-2 focus:outline-blue-600";
   return <main className="flex min-h-screen items-center justify-center px-4 py-8">
     <section className="w-full max-w-md rounded-md border border-[color:var(--line)] bg-white p-6 shadow-sm sm:p-8">
-      <svg aria-hidden="true" viewBox="0 0 20 20" className="mx-auto mb-2.5 h-8 w-8 text-[color:var(--accent)]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <circle cx="10" cy="10" r="7.25" />
-            <path d="M4 11.2c1.6-1.5 3-1.5 4.6 0s3 1.5 4.6 0 3-1.5 4.6 0" />
-          </svg>
+      <WashEaseMark className="mx-auto mb-3 h-11 w-11" />
       <h1 className="text-[18px] font-bold text-[color:var(--ink)]">Create your WashEase account</h1>
       <p className="mt-2 text-sm text-[color:var(--ink-muted)]">Book laundry pickup and follow your order. Add your pickup address after signing up.</p>
       <form onSubmit={register} className="mt-6 space-y-4" aria-busy={busy}>

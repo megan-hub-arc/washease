@@ -1,6 +1,7 @@
 "use client";
 
 import WorkspaceIcon, { type IconName } from "@/components/WorkspaceIcon";
+import Wordmark, { WashEaseMark } from "@/components/Wordmark";
 import { API_URL } from "@/lib/api";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -176,6 +177,7 @@ export default function AdminShell({
     return (
       <main className="flex min-h-screen items-center justify-center">
         <div className="max-w-sm space-y-3 p-6 text-center">
+          <WashEaseMark className="mx-auto h-9 w-9" />
           <p role={sessionError ? "alert" : "status"} className="text-[13px] text-[color:var(--ink-muted)]">
             {sessionError || "Loading WashEase\u2026"}
           </p>
@@ -224,14 +226,7 @@ export default function AdminShell({
           onClick={() => setSidebarOpen(false)}
           className="flex items-center gap-2.5 border-b border-[color:var(--line)] px-4 py-3.5"
         >
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-[color:var(--accent)]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <circle cx="10" cy="10" r="7.25" />
-            <path d="M4 11.2c1.6-1.5 3-1.5 4.6 0s3 1.5 4.6 0 3-1.5 4.6 0" />
-          </svg>
-          <span className="min-w-0">
-            <strong className="block text-[15px] font-semibold leading-tight tracking-[-0.01em]">WashEase</strong>
-            <span className="block truncate text-[11px] text-[color:var(--ink-faint)]">Hydro Wash Laundry Shop</span>
-          </span>
+          <Wordmark subtitle="Hydro Wash Laundry Shop" />
         </Link>
 
         <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-2 py-3">
@@ -241,7 +236,7 @@ export default function AdminShell({
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               onClick={() => setSidebarOpen(false)}
-              className={`relative flex min-h-9 items-center gap-2.5 rounded px-2.5 text-[13px] ${
+              className={`relative mb-0.5 flex min-h-10 items-center gap-2.5 rounded-[6px] px-2.5 text-[13px] ${
                 isActive(item.href)
                   ? "bg-[color:var(--accent-tint)] font-medium text-[color:var(--accent)]"
                   : "text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--ink)]"
@@ -250,7 +245,7 @@ export default function AdminShell({
               {isActive(item.href) && (
                 <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-[color:var(--accent)]" />
               )}
-              <WorkspaceIcon name={item.icon} className="h-4 w-4 shrink-0" />
+              <WorkspaceIcon name={item.icon} className="h-[18px] w-[18px] shrink-0" />
               {item.label}
             </Link>
           ))}

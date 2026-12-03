@@ -1,42 +1,75 @@
 @import "tailwindcss";
 
 /*
- * WashEase operations console.
+ * WashEase — a laundry service's own software.
  *
- * One accent, used only for primary actions and the active navigation item.
- * Everything else is neutral, because the data is the interface: an order
- * table that staff read for eight hours should not compete with decoration.
+ * The palette is water against linen: one deep marine for anything the shop
+ * acts on, warm off-white neutrals rather than cold greys, and a honey accent
+ * used sparingly for attention. The warmth is the point — a laundry is a place
+ * of steam and folded cotton, not a server room — but it is carried by the
+ * neutrals and the type, never by decoration laid on top of the data.
  */
+
+@font-face {
+  font-family: "Jakarta";
+  src: url("/fonts/Jakarta.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterVar";
+  src: url("/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --canvas: #f4f6f8;
+  /* Surfaces: warm, so white cards read as pressed linen rather than as paper
+     on a screen. */
+  --canvas: #f7f5f1;
   --surface: #ffffff;
-  --surface-sunken: #f9fafb;
-  --surface-hover: #f4f6f8;
+  --surface-sunken: #faf8f4;
+  --surface-hover: #f3f0ea;
 
-  --line: #dde3e8;
-  --line-strong: #c6d0d8;
+  --line: #e7e2d9;
+  --line-strong: #d6cec1;
 
-  --ink: #17222b;
-  --ink-muted: #596875;
-  --ink-faint: #85929d;
+  --ink: #1c2a2f;
+  --ink-muted: #5e6b70;
+  --ink-faint: #687174;
 
-  --accent: #0e5a6b;
-  --accent-hover: #0a4652;
-  --accent-tint: #e7f0f2;
-  --accent-line: #b5d0d7;
+  /* Water: the one colour the shop acts in. */
+  --accent: #10596b;
+  --accent-hover: #0b4252;
+  --accent-soft: #2a8ba1;
+  --accent-tint: #e8f1f3;
+  --accent-line: #b6d3da;
 
-  --warn-fg: #7a4a00;
-  --warn-bg: #fdf3e2;
-  --ok-fg: #14614a;
-  --ok-bg: #e7f4ee;
-  --bad-fg: #8e2a2a;
+  /* Honey: attention, never decoration. */
+  /* Dark enough to carry small text on its own tint, not only to tint a spine. */
+  --honey: #8f5c18;
+  --honey-tint: #fbf1df;
+
+  --ok-fg: #15614a;
+  --ok-bg: #e6f2ec;
+  --warn-fg: #8a5a12;
+  --warn-bg: #fbf0dc;
+  --bad-fg: #8e2f2a;
   --bad-bg: #fbeceb;
-  --hold-fg: #4a3a78;
-  --hold-bg: #eeecf8;
+  --hold-fg: #4a4278;
+  --hold-bg: #eeecf7;
 
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --font-display: "Jakarta", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "InterVar", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(28, 42, 47, 0.04), 0 1px 1px rgba(28, 42, 47, 0.03);
+  --shadow-pop: 0 10px 28px -10px rgba(28, 42, 47, 0.22);
 
   /* Retained for existing utility references. */
   --background: var(--canvas);
@@ -47,275 +80,407 @@
   --border: var(--line);
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-}
-
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Figures line up in columns: weights, pesos, counts, run loads. */
-table,
-.num,
-input[type="number"],
-input[type="date"],
-time {
-  font-variant-numeric: tabular-nums;
-}
-
-:is(button, a, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
 /*
- * Shared staff controls. The 44px minimum and visible focus ring come from
- * the usability evaluation and are kept deliberately; only their appearance
- * changed, not the target size.
+ * Everything below sits in Tailwind's own cascade layers. Unlayered CSS
+ * beats layered CSS regardless of specificity, so a bare `button { color:
+ * inherit }` here would silently defeat every text-colour utility in the
+ * app — which it did, until a white button label came out as dark ink.
  */
-.staff-workspace :is(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+
+@layer base {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings, figures and the wordmark carry the brand voice. */
+  h1, h2, h3, .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Figures line up in columns: weights, pesos, counts, run loads. */
+  table,
+  .num,
+  input[type="number"],
+  input[type="date"],
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--accent);
+  }
+
+  :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /*
+   * The 44px minimum and the visible focus ring come from the usability
+   * evaluation and are kept deliberately; only their appearance changed.
+   */
+  .staff-workspace :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .staff-workspace button:not(:disabled),
+  .staff-workspace summary {
+    cursor: pointer;
+  }
+
+  .staff-workspace button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .staff-workspace #main-content :is(button, select, input:not([type="checkbox"]):not([type="radio"])) {
+    min-height: 44px;
+  }
+
+  .staff-workspace #main-content :is(input, select, textarea) {
+    max-width: 100%;
+  }
+
+  .staff-workspace #main-content button {
+    transition: background-color 130ms ease, border-color 130ms ease;
+  }
+
+  .staff-workspace #main-content tbody tr:hover {
+    background-color: var(--surface-hover);
+  }
+
+  .staff-workspace #main-content th {
+    white-space: nowrap;
+  }
+
+  .staff-workspace #main-content summary {
+    min-height: 44px;
+    display: list-item;
+    align-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .staff-workspace :is(button, aside) { transition: none; }
+  }
 }
 
-.staff-workspace button:not(:disabled),
-.staff-workspace summary {
-  cursor: pointer;
-}
+@layer components {
+  /* ---- Surfaces ---------------------------------------------------------- */
 
-.staff-workspace button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
 
-.staff-workspace #main-content :is(button, select, input:not([type="checkbox"]):not([type="radio"])) {
-  min-height: 44px;
-}
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
 
-.staff-workspace #main-content :is(input, select, textarea) {
-  max-width: 100%;
-}
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
 
-.staff-workspace #main-content button {
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
+  /*
+   * The shop band: the one place the brand speaks at full volume. A soft wash of
+   * water colour, with the day's state set in the display face.
+   */
+  .shop-band {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(42, 139, 161, 0.14), transparent 62%),
+      linear-gradient(103deg, var(--accent-tint) 0%, #f3f8f9 54%, var(--surface) 100%);
+    padding: 1rem 1.125rem;
+  }
 
-.staff-workspace #main-content tbody tr:hover {
-  background-color: var(--surface-hover);
-}
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
 
-.staff-workspace #main-content th {
-  white-space: nowrap;
-}
+  .eyebrow-accent { color: var(--accent); }
 
-.staff-workspace #main-content summary {
-  min-height: 44px;
-  display: list-item;
-  align-content: center;
-}
+  /* A section rule that labels a group without shouting. */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.75rem;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .staff-workspace :is(button, aside) { transition: none; }
-}
+  .section-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
 
-/* ---- Console primitives ------------------------------------------------ */
+  /* ---- Figures ----------------------------------------------------------- */
 
-/* A panel is the single container shape: one hairline, one small radius. */
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
+  /*
+   * A metric reads as a figure with a coloured spine, not as a tinted tile with
+   * a decorative icon. The spine carries the state; the number carries the news.
+   */
+  .metric {
+    position: relative;
+    display: block;
+    padding: 0.875rem 1rem 0.875rem 1.125rem;
+    background: var(--surface);
+  }
 
-.panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--line);
-}
+  .metric::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.875rem;
+    bottom: 0.875rem;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--spine, var(--line-strong));
+  }
 
-.panel-title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
+  .metric:hover { background: var(--surface-sunken); }
 
-/* Section eyebrow: small caps label above a figure or group. */
-.eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+  .metric-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.25rem;
+  }
 
-/* Status pill. Colour carries meaning; weight and size stay constant. */
-.pill {
-  display: inline-block;
-  padding: 0.125rem 0.4375rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
+  .metric-hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--ink-faint);
+    margin-top: 0.1875rem;
+  }
 
-.pill-ok   { background: var(--ok-bg);   color: var(--ok-fg); }
-.pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
-.pill-bad  { background: var(--bad-bg);  color: var(--bad-fg); }
-.pill-hold { background: var(--hold-bg); color: var(--hold-fg); }
-.pill-info { background: var(--accent-tint); color: var(--accent); }
+  /* ---- Status ------------------------------------------------------------ */
 
-/* Buttons. One filled action per view; everything else is quiet. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 36px;
-  padding: 0 0.875rem;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
+  .pill {
+    display: inline-block;
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
 
-.btn-primary {
-  background: var(--accent);
-  color: #ffffff;
-}
+  .pill-ok      { background: var(--ok-bg);      color: var(--ok-fg); }
+  .pill-warn    { background: var(--warn-bg);    color: var(--warn-fg); }
+  .pill-bad     { background: var(--bad-bg);     color: var(--bad-fg); }
+  .pill-hold    { background: var(--hold-bg);    color: var(--hold-fg); }
+  .pill-info    { background: var(--accent-tint); color: var(--accent); }
+  .pill-honey   { background: var(--honey-tint); color: var(--honey); }
+  .pill-neutral {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
+  /* ---- Controls ---------------------------------------------------------- */
 
-.btn-quiet {
-  background: var(--surface);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
 
-.btn-quiet:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
+  .btn-primary { background: var(--accent); color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
-.btn-link {
-  color: var(--accent);
-  font-weight: 500;
-}
+  .btn-quiet {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-quiet:hover:not(:disabled) { background: var(--surface-hover); }
 
-.btn-link:hover {
-  text-decoration: underline;
-}
+  .btn-link { color: var(--accent); font-weight: 500; }
+  .btn-link:hover { text-decoration: underline; }
 
-/* Table: dense rows, sunken header, hairline rules. */
-.grid-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 0.8125rem;
-}
+  .input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0 0.625rem;
+    min-height: 36px;
+    font-size: 0.8125rem;
+  }
 
-.grid-table thead th {
-  background: var(--surface-sunken);
-  border-bottom: 1px solid var(--line);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+  .input:focus { border-color: var(--accent); }
 
-.grid-table tbody td {
-  border-bottom: 1px solid var(--line);
-  padding: 0.625rem 0.75rem;
-  vertical-align: middle;
-}
+  .field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
 
-.grid-table tbody tr:last-child td {
-  border-bottom: 0;
-}
+  /* ---- Tables ------------------------------------------------------------ */
 
-/* Field: label above control, used across every form in the workspace. */
-.field-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-  margin-bottom: 0.25rem;
-}
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8125rem;
+  }
 
-.input {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 0 0.625rem;
-  min-height: 36px;
-  font-size: 0.8125rem;
-}
+  .grid-table thead th {
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
 
-.input:focus {
-  border-color: var(--accent);
-}
+  .grid-table tbody td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.625rem 0.75rem;
+    vertical-align: middle;
+  }
 
-/* Inline notices. Text-led, not a coloured slab. */
-.notice {
-  display: flex;
-  gap: 0.5rem;
-  border-radius: var(--radius);
-  border: 1px solid;
-  padding: 0.625rem 0.75rem;
-  font-size: 0.8125rem;
-}
+  .grid-table tbody tr:last-child td { border-bottom: 0; }
 
-.notice-bad  { border-color: #f0cfcd; background: var(--bad-bg);  color: var(--bad-fg); }
-.notice-ok   { border-color: #c4e2d3; background: var(--ok-bg);   color: var(--ok-fg); }
-.notice-warn { border-color: #efdcb6; background: var(--warn-bg); color: var(--warn-fg); }
+  /* ---- Services ---------------------------------------------------------- */
 
-/* Form controls follow the accent rather than the browser's own blue. */
-input[type="checkbox"],
-input[type="radio"] {
-  accent-color: var(--accent);
-}
+  /*
+   * A service is a thing with a price, so it is laid out like a menu line: the
+   * name, what it costs, and whether that cost is per kilo or per order — which
+   * is the distinction customers actually get wrong.
+   */
+  .service-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.6875rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 130ms ease, background-color 130ms ease;
+  }
 
-.pill-neutral {
-  background: var(--surface-sunken);
-  color: var(--ink-muted);
-  box-shadow: inset 0 0 0 1px var(--line);
+  .service-option:hover { border-color: var(--accent-line); }
+
+  .service-option[data-chosen="true"] {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+  }
+
+  .service-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 7px;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .service-option[data-chosen="true"] .service-glyph {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  .service-price {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-unit {
+    font-size: 0.6875rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---- Notices ----------------------------------------------------------- */
+
+  .notice {
+    display: flex;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .notice-bad   { border-color: #f0cfcd; background: var(--bad-bg);   color: var(--bad-fg); }
+  .notice-ok    { border-color: #c2e0d2; background: var(--ok-bg);    color: var(--ok-fg); }
+  .notice-warn  { border-color: #eddcb4; background: var(--warn-bg);  color: var(--warn-fg); }
+  .notice-info  { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent); }
 }

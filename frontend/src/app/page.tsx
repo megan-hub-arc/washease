@@ -2,6 +2,7 @@
 
 
 import PasswordInput from "@/components/PasswordInput";
+import { WashEaseMark } from "@/components/Wordmark";
 
 import Link from "next/link";
 import { API_URL } from "@/lib/api";
@@ -105,17 +106,14 @@ export default function Home() {
     <main className="flex min-h-screen items-center justify-center px-6 py-12">
       <section className="w-full max-w-md">
         <div className="mb-5 text-center">
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="mx-auto mb-2.5 h-8 w-8 text-[color:var(--accent)]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <circle cx="10" cy="10" r="7.25" />
-            <path d="M4 11.2c1.6-1.5 3-1.5 4.6 0s3 1.5 4.6 0 3-1.5 4.6 0" />
-          </svg>
+          <WashEaseMark className="mx-auto mb-3 h-11 w-11" />
 
-          <h1 className="text-[17px] font-semibold tracking-[-0.015em] text-[color:var(--ink)]">
-            WashEase
+          <h1 className="display text-[22px] font-bold tracking-[-0.03em] text-[color:var(--ink)]">
+            Wash<span className="text-[color:var(--accent)]">Ease</span>
           </h1>
 
-          <p className="mt-0.5 text-[13px] text-[color:var(--ink-muted)]">
-            Laundry pickup and delivery management
+          <p className="mt-1 text-[13px] text-[color:var(--ink-muted)]">
+            Laundry pickup and delivery, booked and tracked
           </p>
         </div>
 
@@ -178,7 +176,7 @@ export default function Home() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-md bg-[color:var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[color:var(--accent-hover)] active:bg-[color:var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[color:var(--accent-line)]"
+              className="w-full rounded-md bg-[color:var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[color:var(--accent-hover)] active:bg-[color:var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[color:var(--surface-hover)] disabled:text-[color:var(--ink-faint)]"
             >
               {isLoading ? "Signing in..." : "Sign in"}
             </button>

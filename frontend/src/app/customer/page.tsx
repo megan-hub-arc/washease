@@ -2,6 +2,7 @@
 
 import ServicePicker from "@/components/ServicePicker";
 
+import { WashEaseMark } from "@/components/Wordmark";
 import WorkspaceIcon from "@/components/WorkspaceIcon";
 import CustomerLiveUpdates from "@/components/CustomerLiveUpdates";
 import CustomerAccount from "@/components/CustomerAccount";
@@ -357,9 +358,9 @@ export default function CustomerPage() {
       <header className="border-b border-[color:var(--line)] bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--accent)] text-[15px] font-bold text-white">W</span>
-            <h1 className="text-[15px] font-bold text-[color:var(--ink)]">
-              WashEase
+            <WashEaseMark className="h-8 w-8 shrink-0" />
+            <h1 className="display text-[16px] font-bold tracking-[-0.03em] text-[color:var(--ink)]">
+              Wash<span className="text-[color:var(--accent)]">Ease</span>
             </h1>
 
           </div>
@@ -515,7 +516,7 @@ export default function CustomerPage() {
                   addresses.length === 0 ||
                   services.length === 0
                 }
-                className="rounded-md bg-[color:var(--accent)] px-5 py-3 text-sm font-semibold text-white hover:bg-[color:var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[color:var(--accent-line)]"
+                className="rounded-md bg-[color:var(--accent)] px-5 py-3 text-sm font-semibold text-white hover:bg-[color:var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[color:var(--surface-hover)] disabled:text-[color:var(--ink-faint)]"
               >
                 {isBooking
                   ? "Booking..."

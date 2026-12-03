@@ -98,11 +98,11 @@ export default function DashboardPage() {
   const queue = orders.map(order => ({ order, action: nextAction(order) })).filter(item => item.action);
   const filtered = queue.filter(({ order }) => `${order.order_number} ${order.user.name}`.toLowerCase().includes(search.trim().toLowerCase()));
   const ready = orders.filter(order => order.status === "Ready for Delivery" && !order.delivery_run_id).length;
-  const cards: { label: string; value: number; href: string; hint: string }[] = [
-    { label: "New bookings", value: orders.filter(order => order.status === "Pending").length, href: "/orders", hint: "awaiting confirmation" },
-    { label: "In processing", value: orders.filter(order => order.status === "Processing").length, href: "/orders", hint: "at the shop" },
-    { label: "Ready to assign", value: ready, href: "/deliveries", hint: "weighed, unassigned" },
-    { label: "Awaiting return", value: riders.filter(rider => rider.availability === "Awaiting return").length, href: "/deliveries", hint: "riders out" },
+  const cards: { label: string; value: number; href: string; hint: string; spine: string }[] = [
+    { label: "New bookings", value: orders.filter(order => order.status === "Pending").length, href: "/orders", hint: "awaiting confirmation", spine: "var(--honey)" },
+    { label: "In processing", value: orders.filter(order => order.status === "Processing").length, href: "/orders", hint: "at the shop", spine: "var(--accent-soft)" },
+    { label: "Ready to assign", value: ready, href: "/deliveries", hint: "weighed, unassigned", spine: "var(--ok-fg)" },
+    { label: "Awaiting return", value: riders.filter(rider => rider.availability === "Awaiting return").length, href: "/deliveries", hint: "riders out", spine: "var(--hold-fg)" },
   ];
   const sortedRiders = [...riders].sort((a, b) =>
     (b.availability === "Awaiting return" ? 2 : b.availability === "Out on delivery" ? 1 : 0) -
@@ -110,6 +110,12 @@ export default function DashboardPage() {
     a.name.localeCompare(b.name));
   const statusPill = (status: string) =>
     status === "Pending" ? "pill pill-warn" : status === "Processing" ? "pill pill-info" : status === "Delivered" ? "pill pill-ok" : "pill pill-hold";
+
+  // The shop trades 7:30am to 7pm, so the band can say whether it is open
+  // rather than leaving staff to work that out from the clock.
+  const manilaNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+  const openMinutes = manilaNow.getHours() * 60 + manilaNow.getMinutes();
+  const isOpen = openMinutes >= 450 && openMinutes < 1140;
 
   return (
     <AdminShell
@@ -128,19 +134,33 @@ export default function DashboardPage() {
       }
     >
       <div className="space-y-4">
-        {/* Status line: what this view is showing and how fresh it is. */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            <h2 className="text-[17px] font-semibold tracking-[-0.015em]">Today&rsquo;s work</h2>
-            <span className="text-[12px] text-[color:var(--ink-muted)]">{date || "\u2014"}</span>
+        {/* The one place the brand speaks at full volume. */}
+        <section className="shop-band flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="eyebrow eyebrow-accent">Hydro Wash Laundry Shop</p>
+            <h2 className="display mt-1 text-[24px] font-bold leading-none tracking-[-0.03em]">
+              Today&rsquo;s work
+            </h2>
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[color:var(--ink-muted)]">
+              <span>{date || "\u2014"}</span>
+              <span aria-hidden="true" className="text-[color:var(--ink-faint)]">&middot;</span>
+              <span className={isOpen ? "pill pill-ok" : "pill pill-neutral"}>
+                {isOpen ? "Open until 7:00 PM" : "Closed \u00b7 opens 7:30 AM"}
+              </span>
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] text-[color:var(--ink-faint)]">
-              {updatedAt ? `Updated ${updatedAt} \u00b7 every 15s` : "Loading\u2026"}
-            </span>
+          <div className="flex items-center gap-2">
             <button type="button" onClick={() => setRevision(value => value + 1)} className="btn btn-quiet">Refresh</button>
+            <Link href="/customers" className="btn btn-primary">
+              <WorkspaceIcon name="plus" className="h-4 w-4" />
+              New booking
+            </Link>
           </div>
-        </div>
+        </section>
+
+        <p className="-mt-1 text-[11px] text-[color:var(--ink-faint)]">
+          {updatedAt ? `Updated ${updatedAt} \u00b7 refreshes every 15 seconds while this page is visible` : "Loading\u2026"}
+        </p>
 
         {error && (
           <div role="alert" className="notice notice-bad">
@@ -151,18 +171,27 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Figures read as a strip, not as four coloured cards. */}
-        <div className="panel grid grid-cols-2 divide-x divide-y divide-[color:var(--line)] sm:grid-cols-4 sm:divide-y-0">
-          {cards.map(card => (
-            <Link key={card.label} href={card.href} className="group px-4 py-3 hover:bg-[color:var(--surface-hover)]">
-              <span className="eyebrow block">{card.label}</span>
-              <strong className="num mt-1 block text-[26px] font-semibold leading-none tracking-[-0.02em]">
-                {loading || (error && !updatedAt) ? "\u2014" : card.value}
-              </strong>
-              <span className="mt-1 block text-[11px] text-[color:var(--ink-faint)]">{card.hint}</span>
-            </Link>
-          ))}
+        <div>
+          <p className="section-rule eyebrow">Workload</p>
+          <div className="panel grid grid-cols-2 divide-x divide-y divide-[color:var(--line)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+            {cards.map(card => (
+              <Link
+                key={card.label}
+                href={card.href}
+                className="metric"
+                style={{ "--spine": card.spine } as React.CSSProperties}
+              >
+                <span className="eyebrow block">{card.label}</span>
+                <strong className="metric-value">
+                  {loading || (error && !updatedAt) ? "\u2014" : card.value}
+                </strong>
+                <span className="metric-hint">{card.hint}</span>
+              </Link>
+            ))}
+          </div>
         </div>
+
+        <p className="section-rule eyebrow">In the shop</p>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section className="panel overflow-hidden">

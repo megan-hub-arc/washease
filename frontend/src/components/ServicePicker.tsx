@@ -1,5 +1,7 @@
 "use client";
 
+import WorkspaceIcon, { type IconName } from "@/components/WorkspaceIcon";
+
 export type PickableService = {
   id: number;
   name: string;
@@ -10,6 +12,22 @@ export type PickableService = {
 
 function peso(value: number): string {
   return `₱${value.toFixed(2)}`;
+}
+
+/**
+ * Services are named by each shop, so the glyph is matched on what the name
+ * says rather than on an id the shop never sees. Anything unrecognised falls
+ * back to the basket, which is true of every service a laundry sells.
+ */
+function glyphFor(service: PickableService): IconName {
+  if (service.is_delivery) return "deliveries";
+  const name = service.name.toLowerCase();
+  if (name.includes("wash")) return "wash";
+  if (name.includes("dry")) return "dry";
+  if (name.includes("fold")) return "fold";
+  if (name.includes("press") || name.includes("iron")) return "press";
+  if (name.includes("deliver") || name.includes("pickup")) return "deliveries";
+  return "orders";
 }
 
 /**
@@ -60,31 +78,43 @@ export default function ServicePicker({
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {services.map((service) => {
           const isChosen = selectedIds.includes(service.id);
+          const perKg = service.pricing_type === "per_kg";
 
           return (
             <label
               key={service.id}
               htmlFor={`${idPrefix}-${service.id}`}
-              className={`flex cursor-pointer items-start gap-2.5 rounded border px-3 py-2.5 text-sm ${
-                isChosen
-                  ? "border-[color:var(--ink)] bg-[color:var(--surface-hover)]"
-                  : "border-[color:var(--line-strong)] bg-white"
-              }`}
+              className="service-option"
+              data-chosen={isChosen}
             >
               <input
                 id={`${idPrefix}-${service.id}`}
                 type="checkbox"
                 checked={isChosen}
                 onChange={() => toggle(service.id)}
-                className="mt-0.5 h-4 w-4"
+                className="sr-only"
               />
-              <span className="min-w-0">
-                <span className="block font-medium text-[color:var(--ink)]">
-                  {service.name}
+              <span className="service-glyph" aria-hidden="true">
+                {isChosen ? (
+                  <WorkspaceIcon name="check" className="h-[17px] w-[17px]" />
+                ) : (
+                  <WorkspaceIcon name={glyphFor(service)} className="h-[17px] w-[17px]" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[13px] font-medium text-[color:var(--ink)]">
+                    {service.name}
+                  </span>
+                  <span className="service-price text-[13px] text-[color:var(--ink)]">
+                    {peso(Number(service.rate))}
+                  </span>
                 </span>
-                <span className="block text-[color:var(--ink-muted)]">
-                  {peso(Number(service.rate))}{" "}
-                  {service.pricing_type === "per_kg" ? "per kg" : "per order"}
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="service-unit">
+                    {perKg ? "charged by weight" : "flat rate"}
+                  </span>
+                  <span className="service-unit">{perKg ? "per kg" : "per order"}</span>
                 </span>
               </span>
             </label>

@@ -783,7 +783,7 @@ function OrderManagementPanel({
               isSavingStatus ||
               status === order.status || (status === "Ready for Delivery" && (!hasWeight || !hasZone)) || (status === "Delivered" && order.delivery_run?.status !== "Started")
             }
-            className="mt-3 rounded-md bg-[color:var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[color:var(--accent)] disabled:cursor-not-allowed disabled:bg-[color:var(--accent-line)]"
+            className="mt-3 rounded-md bg-[color:var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[color:var(--accent)] disabled:cursor-not-allowed disabled:bg-[color:var(--surface-hover)] disabled:text-[color:var(--ink-faint)]"
           >
             {isSavingStatus
               ? "Updating..."
