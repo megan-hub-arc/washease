@@ -10,7 +10,7 @@ import type { PickMode, ZoneMapData } from "./ZoneMap";
 const ZoneMap = dynamic(() => import("./ZoneMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[460px] items-center justify-center rounded-lg border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#64748b]">
+    <div className="flex h-[460px] items-center justify-center rounded border border-[color:var(--line)] bg-[color:var(--surface-sunken)] text-sm text-[color:var(--ink-muted)]">
       Loading map…
     </div>
   ),
@@ -137,11 +137,11 @@ export default function ZoneMapPanel() {
     data?.shop?.latitude !== null && data?.shop?.latitude !== undefined;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e8f0] px-5 py-4">
+    <section className="overflow-hidden rounded-md border border-[color:var(--line)] bg-white">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[color:var(--line)] px-5 py-4">
         <div>
-          <h2 className="font-semibold text-[#0f172a]">Service area map</h2>
-          <p className="mt-0.5 text-sm text-[#64748b]">
+          <h2 className="font-semibold text-[color:var(--ink)]">Service area map</h2>
+          <p className="mt-0.5 text-sm text-[color:var(--ink-muted)]">
             Zones are distance bands measured in a straight line from the shop.
           </p>
         </div>
@@ -154,10 +154,10 @@ export default function ZoneMapPanel() {
                 pickMode === "shop" ? "" : "Click the map to place the shop."
               );
             }}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+            className={`rounded px-3 py-1.5 text-sm font-semibold ${
               pickMode === "shop"
-                ? "bg-[#0f172a] text-white"
-                : "border border-[#cbd5e1] text-[#0f172a]"
+                ? "bg-[color:var(--ink)] text-white"
+                : "border border-[color:var(--line-strong)] text-[color:var(--ink)]"
             }`}
           >
             {pickMode === "shop" ? "Click the map…" : "Set shop location"}
@@ -169,7 +169,7 @@ export default function ZoneMapPanel() {
               value={barangayName}
               onChange={(event) => setBarangayName(event.target.value)}
               placeholder="Barangay name"
-              className="w-40 rounded-lg border border-[#cbd5e1] px-2.5 py-1.5 text-sm"
+              className="w-40 rounded border border-[color:var(--line-strong)] px-2.5 py-1.5 text-sm"
             />
             <button
               type="button"
@@ -181,10 +181,10 @@ export default function ZoneMapPanel() {
                     : "Click where that barangay sits."
                 );
               }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+              className={`rounded px-3 py-1.5 text-sm font-semibold ${
                 pickMode === "barangay"
-                  ? "bg-[#0f172a] text-white"
-                  : "border border-[#cbd5e1] text-[#0f172a]"
+                  ? "bg-[color:var(--ink)] text-white"
+                  : "border border-[color:var(--line-strong)] text-[color:var(--ink)]"
               }`}
             >
               {pickMode === "barangay" ? "Click the map…" : "Pin barangay"}
@@ -194,17 +194,17 @@ export default function ZoneMapPanel() {
       </div>
 
       {error && (
-        <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-2.5 text-sm text-red-700">
+        <div role="alert" className="border-b border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-5 py-2.5 text-sm text-[color:var(--bad-fg)]">
           {error}
         </div>
       )}
       {notice && !error && (
-        <div role="status" className="border-b border-sky-200 bg-sky-50 px-5 py-2.5 text-sm text-sky-800">
+        <div role="status" className="border-b border-[color:var(--accent-line)] bg-[color:var(--accent-tint)] px-5 py-2.5 text-sm text-[color:var(--accent)]">
           {notice}
         </div>
       )}
       {!isLoading && !hasShop && (
-        <div className="border-b border-amber-200 bg-amber-50 px-5 py-2.5 text-sm text-amber-900">
+        <div className="border-b border-[color:#efdcb6] bg-[color:var(--warn-bg)] px-5 py-2.5 text-sm text-[color:var(--warn-fg)]">
           The shop has no location yet, so no address can be zoned automatically.
           Use <strong>Set shop location</strong> to place it.
         </div>
@@ -212,7 +212,7 @@ export default function ZoneMapPanel() {
 
       <div className="p-5">
         {isLoading || data === null ? (
-          <div className="flex h-[460px] items-center justify-center rounded-lg border border-[#e2e8f0] bg-[#f8fafc] text-sm text-[#64748b]">
+          <div className="flex h-[460px] items-center justify-center rounded border border-[color:var(--line)] bg-[color:var(--surface-sunken)] text-sm text-[color:var(--ink-muted)]">
             Loading map…
           </div>
         ) : (
@@ -222,14 +222,14 @@ export default function ZoneMapPanel() {
         {data !== null && (
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             {activeBands.map((band, index) => (
-              <span key={band.id} className="inline-flex items-center gap-1.5 text-[#334155]">
+              <span key={band.id} className="inline-flex items-center gap-1.5 text-[color:var(--ink)]">
                 <span
                   aria-hidden="true"
                   className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{ background: BAND_COLORS[index % BAND_COLORS.length] }}
                 />
                 {band.name}
-                <span className="text-[#64748b]">
+                <span className="text-[color:var(--ink-muted)]">
                   {band.is_catch_all
                     ? "everything further out"
                     : band.radius_km === null
@@ -242,12 +242,12 @@ export default function ZoneMapPanel() {
         )}
 
         {data !== null && (
-          <p className="mt-3 text-sm text-[#64748b]">
+          <p className="mt-3 text-sm text-[color:var(--ink-muted)]">
             {placedCount} of {data.addresses.length} addresses plotted.
             {data.unplaced_count > 0 && (
               <>
                 {" "}
-                <strong className="text-[#b45309]">
+                <strong className="text-[color:var(--warn-fg)]">
                   {data.unplaced_count} cannot be placed
                 </strong>{" "}
                 — their barangay has no pin and they have no coordinates of their own.

@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
 import "./globals.css";
-
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "WashEase",
@@ -19,9 +13,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} antialiased`}>
-        {children}
-      </body>
+      {/*
+        The interface uses the operating system's own UI typeface rather than a
+        webfont: it is what the shop's own software looks like, it needs no
+        network request, and nothing shifts while a font loads.
+      */}
+      <body>{children}</body>
     </html>
   );
 }

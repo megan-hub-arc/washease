@@ -246,9 +246,9 @@ export default function OrdersPage() {
 
   return (
     <AdminShell title="Orders">
-      <p className="mb-3 text-xs text-slate-600">Orders update every 15 seconds while this page is visible. Open order forms stay unchanged; reopen an order to load its latest details.</p>
-      {syncNotice && <div role="status" className="mb-4 flex justify-between gap-3 rounded-xl bg-blue-50 p-4 text-sm text-blue-900"><p>{syncNotice}</p><button type="button" onClick={() => setSyncNotice("")} aria-label="Dismiss update notice">×</button></div>}
-      {syncError && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{syncError}</p>}
+      <p className="mb-3 text-xs text-[color:var(--ink-muted)]">Orders update every 15 seconds while this page is visible. Open order forms stay unchanged; reopen an order to load its latest details.</p>
+      {syncNotice && <div role="status" className="mb-4 flex justify-between gap-3 rounded-md bg-[color:var(--accent-tint)] p-4 text-sm text-[color:var(--accent)]"><p>{syncNotice}</p><button type="button" onClick={() => setSyncNotice("")} aria-label="Dismiss update notice">×</button></div>}
+      {syncError && <p role="status" className="mb-4 rounded-md bg-[color:var(--warn-bg)] p-3 text-sm text-[color:var(--warn-fg)]">{syncError}</p>}
       <section>
         {selectedOrder && (
           <OrderManagementPanel
@@ -259,7 +259,7 @@ export default function OrdersPage() {
           />
         )}
         <div>
-          <p className="mt-1 text-sm text-[#64748b]">
+          <p className="mt-1 text-sm text-[color:var(--ink-muted)]">
             {orders.length} total{" "}
             {orders.length === 1 ? "order" : "orders"}
           </p>
@@ -267,7 +267,7 @@ export default function OrdersPage() {
 
         <div className="mt-5 flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="relative xl:w-72">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--ink-muted)]">
               ⌕
             </span>
 
@@ -279,7 +279,7 @@ export default function OrdersPage() {
                 setSearch(event.target.value)
               }
               placeholder="Order number or customer name"
-              className="w-full rounded-xl border border-[#e2e8f0] bg-white py-2.5 pl-10 pr-4 text-sm text-[#0f172a] outline-none transition focus:border-[#2563eb] focus:ring-4 focus:ring-[#e7f4fd]"
+              className="w-full rounded-md border border-[color:var(--line)] bg-white py-2.5 pl-10 pr-4 text-sm text-[color:var(--ink)] outline-none transition focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--accent-tint)]"
             />
           </div>
 
@@ -292,10 +292,10 @@ export default function OrdersPage() {
                 onClick={() =>
                   setSelectedFilter(filter)
                 }
-                className={`whitespace-nowrap rounded-full border px-3 py-2 text-xs font-medium transition ${
+                className={`whitespace-nowrap rounded border px-2.5 py-1.5 text-[12px] font-medium transition ${
                   selectedFilter === filter
-                    ? "border-[#2563eb] bg-[#edf7ff] text-[#178fd0]"
-                    : "border-[#e2e8f0] bg-white text-[#64748b] hover:bg-[#f7fbff]"
+                    ? "border-[color:var(--accent)] bg-[color:var(--accent-tint)] text-[color:var(--accent)]"
+                    : "border-[color:var(--line)] bg-white text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-sunken)]"
                 }`}
               >
                 {filter} {filterCount(filter)}
@@ -305,52 +305,52 @@ export default function OrdersPage() {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-5 rounded-md border border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-4 py-3 text-sm text-[color:var(--bad-fg)]">
             {error}
           </div>
         )}
 
-        <p role="status" className="mt-3 text-sm text-slate-600">{isLoading ? "Loading orders…" : `${filteredOrders.length} matching orders`}</p>
-        {!isLoading && filteredOrders.length === 0 && <div className="mt-4 rounded-xl border bg-white p-5"><p>No orders match this search and status.</p><button type="button" onClick={() => { setSearch(""); setSelectedFilter("All"); }} className="mt-3 min-h-11 rounded-lg border px-4 py-2 text-blue-800">Clear search and show all orders</button></div>}
+        <p role="status" className="mt-3 text-sm text-[color:var(--ink-muted)]">{isLoading ? "Loading orders…" : `${filteredOrders.length} matching orders`}</p>
+        {!isLoading && filteredOrders.length === 0 && <div className="mt-4 rounded-md border bg-white p-5"><p>No orders match this search and status.</p><button type="button" onClick={() => { setSearch(""); setSelectedFilter("All"); }} className="mt-3 min-h-11 rounded border px-4 py-2 text-[color:var(--accent)]">Clear search and show all orders</button></div>}
         <div className="mt-4 grid gap-3 xl:hidden">{!isLoading && filteredOrders.map(order => <OrderCard key={order.id} order={order} onManage={() => openOrder(order)} />)}</div>
-        <div className="mt-5 hidden xl:block overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
+        <div className="mt-5 hidden xl:block overflow-hidden rounded-md border border-[color:var(--line)] bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] border-collapse text-left">
-              <thead className="bg-[#f8fbfe]">
-                <tr className="border-b border-[#e2e8f0] text-xs font-semibold uppercase tracking-wide text-[#91a8be]">
-                  <th scope="col" className="px-5 py-4">
+              <thead className="bg-[color:var(--surface-sunken)]">
+                <tr className="border-b border-[color:var(--line)] text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-faint)]">
+                  <th scope="col" className="px-3 py-2.5">
                     Order ID
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Customer
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Service
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Weight
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Zone
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Status
                   </th>
 
-                  <th scope="col" className="px-5 py-4">
+                  <th scope="col" className="px-3 py-2.5">
                     Payment
                   </th>
 
-                  <th scope="col" className="px-5 py-4 text-right">
+                  <th scope="col" className="px-3 py-2.5 text-right">
                     Amount
                   </th>
 
-                  <th scope="col" className="px-5 py-4 text-right">
+                  <th scope="col" className="px-3 py-2.5 text-right">
                     Actions
                   </th>
                 </tr>
@@ -361,7 +361,7 @@ export default function OrdersPage() {
                   <tr>
                     <td
                       colSpan={9}
-                      className="px-5 py-12 text-center text-sm text-[#64748b]"
+                      className="px-5 py-12 text-center text-sm text-[color:var(--ink-muted)]"
                     >
                       Loading orders...
                     </td>
@@ -370,7 +370,7 @@ export default function OrdersPage() {
                   <tr>
                     <td
                       colSpan={9}
-                      className="px-5 py-12 text-center text-sm text-[#64748b]"
+                      className="px-5 py-12 text-center text-sm text-[color:var(--ink-muted)]"
                     >
                       No orders found.
                     </td>
@@ -650,18 +650,18 @@ function OrderManagementPanel({
         (order.payment_method ?? "Cash"));
 
   return (
-    <div tabIndex={-1} role="region" aria-label="Manage selected order" id="order-workspace" className="mt-5 scroll-mt-24 rounded-xl border border-[#e2e8f0] bg-white p-5">
+    <div tabIndex={-1} role="region" aria-label="Manage selected order" id="order-workspace" className="mt-5 scroll-mt-24 rounded-md border border-[color:var(--line)] bg-white p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#91a8be]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-faint)]">
             Manage order
           </p>
 
-          <h3 className="mt-1 text-lg font-bold text-[#0f172a]">
+          <h3 className="mt-1 text-[15px] font-bold text-[color:var(--ink)]">
             {order.order_number}
           </h3>
 
-          <p className="mt-1 text-sm text-[#64748b]">
+          <p className="mt-1 text-sm text-[color:var(--ink-muted)]">
             {order.user?.name} ·{" "}
             {order.service_type}
           </p>
@@ -670,34 +670,34 @@ function OrderManagementPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm text-[#567795] hover:bg-[#f7fbff]"
+          className="rounded border border-[color:var(--line)] px-3 py-2 text-sm text-[color:var(--ink-muted)] hover:bg-[color:var(--surface-sunken)]"
         >
           Close
         </button>
       </div>
 
       {error && (
-        <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div role="alert" className="mt-4 rounded border border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-4 py-3 text-sm text-[color:var(--bad-fg)]">
           {error}
         </div>
       )}
 
       {message && (
-        <div role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div role="status" className="mt-4 rounded border border-[color:#c4e2d3] bg-[color:var(--ok-bg)] px-4 py-3 text-sm text-[color:var(--ok-fg)]">
           {message}
         </div>
       )}
 
       {createdLink && <RiderRunLink key={`created-${createdLink.runId}`} runId={createdLink.runId} initial={createdLink} />}
-      <div className="mt-4 flex flex-wrap gap-2" aria-label="Order sections">{[["details", "1. Weigh & review"], ["progress", "2. Processing"], ["delivery", "3. Delivery"], ["payment", "4. Payment"]].map(([value, label]) => <button type="button" key={value} aria-pressed={section === value} onClick={() => setSection(value)} className={`rounded-lg border px-4 py-2 text-sm font-semibold ${section === value ? "bg-blue-600 text-white" : "bg-white text-slate-700"}`}>{label}</button>)}</div>
-      <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">Current stage: <strong>{order.status}</strong> · Payment: <strong>{order.payment_status}</strong>{nextStatus && <span className="block mt-1">Next stage: {nextStatus}{nextStatus === "Delivered" && order.delivery_run?.status !== "Started" ? " — depart the assigned run in Deliveries first." : ""}</span>}</div>
-      {order.status !== "Delivered" && <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm"><h4 className="font-semibold">Delivery preparation · Zone → Time → Load</h4><dl className="mt-3 grid gap-3 sm:grid-cols-3"><div><dt className="text-slate-600">Zone · from customer address</dt><dd className="mt-1 font-semibold">{hasZone ? order.address?.delivery_zone?.name : "Active zone missing"}</dd>{!hasZone && <a href="/zones" className="mt-2 inline-block font-semibold text-blue-800">Assign address in Zones →</a>}</div><div><dt className="text-slate-600">Time · requested delivery</dt><dd className="mt-1 font-semibold">{requestedTimeLabel(order.delivery_requested_at)}</dd>{!order.delivery_requested_at && <p className="mt-1 text-xs text-slate-600">No requested time: placed last within its zone.</p>}<button type="button" onClick={() => setSection("delivery")} className="mt-2 font-semibold text-blue-800">Review requested times →</button></div><div><dt className="text-slate-600">Load · actual laundry weight</dt><dd className="mt-1 font-semibold">{hasWeight ? `${order.weight} kg` : "Weight not recorded"}</dd>{!hasWeight && <button type="button" onClick={() => { setSection("details"); requestAnimationFrame(() => { const input = document.getElementById("order-weight"); input?.scrollIntoView({ block: "center" }); input?.focus(); }); }} className="mt-2 font-semibold text-blue-800">Record weight below →</button>}</div></dl>{(!hasWeight || !hasZone) && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-amber-950">Next action: {!hasWeight ? "record the actual laundry weight" : "assign this address to an active zone in the existing Zones workspace"}. Ready status remains blocked until weight and zone are complete.</p>}</div>}
+      <div className="mt-4 flex flex-wrap gap-2" aria-label="Order sections">{[["details", "1. Weigh & review"], ["progress", "2. Processing"], ["delivery", "3. Delivery"], ["payment", "4. Payment"]].map(([value, label]) => <button type="button" key={value} aria-pressed={section === value} onClick={() => setSection(value)} className={`rounded border px-4 py-2 text-sm font-semibold ${section === value ? "bg-[color:var(--accent)] text-white" : "bg-white text-[color:var(--ink)]"}`}>{label}</button>)}</div>
+      <div className="mt-4 rounded-md border border-[color:var(--accent-line)] bg-[color:var(--accent-tint)] p-4 text-sm">Current stage: <strong>{order.status}</strong> · Payment: <strong>{order.payment_status}</strong>{nextStatus && <span className="block mt-1">Next stage: {nextStatus}{nextStatus === "Delivered" && order.delivery_run?.status !== "Started" ? " — depart the assigned run in Deliveries first." : ""}</span>}</div>
+      {order.status !== "Delivered" && <div className="mt-4 rounded-md border border-[color:var(--line)] bg-[color:var(--surface-sunken)] p-4 text-sm"><h4 className="font-semibold">Delivery preparation · Zone → Time → Load</h4><dl className="mt-3 grid gap-3 sm:grid-cols-3"><div><dt className="text-[color:var(--ink-muted)]">Zone · from customer address</dt><dd className="mt-1 font-semibold">{hasZone ? order.address?.delivery_zone?.name : "Active zone missing"}</dd>{!hasZone && <a href="/zones" className="mt-2 inline-block font-semibold text-[color:var(--accent)]">Assign address in Zones →</a>}</div><div><dt className="text-[color:var(--ink-muted)]">Time · requested delivery</dt><dd className="mt-1 font-semibold">{requestedTimeLabel(order.delivery_requested_at)}</dd>{!order.delivery_requested_at && <p className="mt-1 text-xs text-[color:var(--ink-muted)]">No requested time: placed last within its zone.</p>}<button type="button" onClick={() => setSection("delivery")} className="mt-2 font-semibold text-[color:var(--accent)]">Review requested times →</button></div><div><dt className="text-[color:var(--ink-muted)]">Load · actual laundry weight</dt><dd className="mt-1 font-semibold">{hasWeight ? `${order.weight} kg` : "Weight not recorded"}</dd>{!hasWeight && <button type="button" onClick={() => { setSection("details"); requestAnimationFrame(() => { const input = document.getElementById("order-weight"); input?.scrollIntoView({ block: "center" }); input?.focus(); }); }} className="mt-2 font-semibold text-[color:var(--accent)]">Record weight below →</button>}</div></dl>{(!hasWeight || !hasZone) && <p className="mt-3 rounded bg-[color:var(--warn-bg)] p-3 text-[color:var(--warn-fg)]">Next action: {!hasWeight ? "record the actual laundry weight" : "assign this address to an active zone in the existing Zones workspace"}. Ready status remains blocked until weight and zone are complete.</p>}</div>}
       <div className="mt-5">
         <div hidden={section !== "details"}>
-          {weightLocked && <div className="mb-3 rounded-lg bg-amber-50 p-3 text-sm"><p>{order.delivery_run_id ? `Weight is locked because this order is assigned to run #${order.delivery_run_id}.` : "Weight is locked because payment was recorded as Paid."}</p>{!order.delivery_run_id && !hasWeight && <><p className="mt-2">This older record was marked paid before weighing. Review and correct its payment record first; do not change a genuine payment without checking the collection.</p><button type="button" onClick={() => setSection("payment")} className="mt-2 min-h-11 rounded-lg border bg-white px-3 font-semibold text-blue-800">Review payment record</button></>}</div>}
+          {weightLocked && <div className="mb-3 rounded bg-[color:var(--warn-bg)] p-3 text-sm"><p>{order.delivery_run_id ? `Weight is locked because this order is assigned to run #${order.delivery_run_id}.` : "Weight is locked because payment was recorded as Paid."}</p>{!order.delivery_run_id && !hasWeight && <><p className="mt-2">This older record was marked paid before weighing. Review and correct its payment record first; do not change a genuine payment without checking the collection.</p><button type="button" onClick={() => setSection("payment")} className="mt-2 min-h-11 rounded border bg-white px-3 font-semibold text-[color:var(--accent)]">Review payment record</button></>}</div>}
           <label
             htmlFor="order-weight"
-            className="mb-2 block text-sm font-medium text-[#0f172a]"
+            className="mb-2 block text-sm font-medium text-[color:var(--ink)]"
           >
             Actual laundry weight (kg)
           </label>
@@ -713,14 +713,14 @@ function OrderManagementPanel({
               setWeight(event.target.value)
             }
             placeholder="e.g. 5.60"
-            className="w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#0f172a] outline-none focus:border-[#2563eb] focus:ring-4 focus:ring-[#e7f4fd]"
+            className="w-full rounded-md border border-[color:var(--line)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--accent-tint)]"
           />
 
           <button
             type="button"
             onClick={updateWeight}
             disabled={isSavingWeight || weightLocked}
-            className="mt-3 rounded-xl border border-[#2563eb] bg-white px-4 py-2.5 text-sm font-semibold text-[#178fd0] transition hover:bg-[#edf7ff] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-3 rounded-md border border-[color:var(--accent)] bg-white px-4 py-2.5 text-sm font-semibold text-[color:var(--accent)] transition hover:bg-[color:var(--accent-tint)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSavingWeight
               ? "Saving..."
@@ -729,7 +729,7 @@ function OrderManagementPanel({
         </div>
 
       </div>
-      <div hidden={section !== "details" && section !== "delivery"} className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-sm">
+      <div hidden={section !== "details" && section !== "delivery"} className="mt-5 space-y-3 rounded-md bg-[color:var(--surface-sunken)] p-4 text-sm">
         <p><strong>Customer instructions:</strong> {order.notes || "No instructions provided"}</p>
         <p><strong>Address:</strong> {order.address?.address || "No address"}</p>
         <p><strong>Customer phone:</strong> {order.user?.phone || "Not provided"}</p>
@@ -737,7 +737,7 @@ function OrderManagementPanel({
         <p><strong>Delivery:</strong> {order.delivery_status || "Unscheduled"} · Sequence {order.delivery_sequence ?? "—"}</p>
         <p><strong>Rider:</strong> {order.delivery_run ? `${order.delivery_run.rider.name} · ${order.delivery_run.rider.phone || "No phone"} · Run #${order.delivery_run.id} (${order.delivery_run.status})` : "Not assigned"}</p>
       </div>
-      {section === "delivery" && <p role="status" className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6">{deliveryHelp}</p>}
+      {section === "delivery" && <p role="status" className="mt-4 rounded-md border border-[color:var(--line)] bg-white p-4 text-sm leading-6">{deliveryHelp}</p>}
       {section === "delivery" && <OrderRequestedTimes order={order} onSaved={updated => onUpdated(updated as Order)} />}
       {section === "delivery" && order.status === "Ready for Delivery" && order.delivery_status === "Scheduled" && (!order.delivery_run || order.delivery_run.status === "Planned") && <div className="mt-4"><DeliveryAssignment onRiderLink={setCreatedLink} selectedWeight={Number(order.weight || 0)} orderIds={[order.id]} onAssigned={() => {
         fetch(`${API_URL}/staff/orders`, { headers: { Accept: "application/json", Authorization: `Bearer ${localStorage.getItem("washease_token")}` } })
@@ -745,13 +745,13 @@ function OrderManagementPanel({
           .then((orders: Order[]) => { const updated = orders.find(item => item.id === order.id); if (updated) onUpdated(updated); })
           .catch((e: Error) => setError(e.message));
       }} /></div>}
-      {section === "delivery" && <a href="/deliveries" className="mt-4 inline-block rounded-lg border px-4 py-2 text-sm font-semibold">Open delivery planning →</a>}
-      {section === "payment" && !hasWeight && <p role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm">Save the actual laundry weight in Laundry &amp; customer before confirming payment. You can still correct an older erroneous Paid record to Unpaid after checking it.</p>}
+      {section === "delivery" && <a href="/deliveries" className="mt-4 inline-block rounded border px-4 py-2 text-sm font-semibold">Open delivery planning →</a>}
+      {section === "payment" && !hasWeight && <p role="status" className="mt-4 rounded bg-[color:var(--warn-bg)] p-3 text-sm">Save the actual laundry weight in Laundry &amp; customer before confirming payment. You can still correct an older erroneous Paid record to Unpaid after checking it.</p>}
       <div className="mt-5 space-y-5">
         <div hidden={section !== "progress"}>
           <label
             htmlFor="order-status"
-            className="mb-2 block text-sm font-medium text-[#0f172a]"
+            className="mb-2 block text-sm font-medium text-[color:var(--ink)]"
           >
             Order status
           </label>
@@ -762,7 +762,7 @@ function OrderManagementPanel({
             onChange={(event) =>
               setStatus(event.target.value)
             }
-            className="w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#0f172a] outline-none focus:border-[#2563eb] focus:ring-4 focus:ring-[#e7f4fd]"
+            className="w-full rounded-md border border-[color:var(--line)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--accent-tint)]"
           >
             {filters
               .filter((filter) => filter === order.status || filter === nextStatus)
@@ -783,7 +783,7 @@ function OrderManagementPanel({
               isSavingStatus ||
               status === order.status || (status === "Ready for Delivery" && (!hasWeight || !hasZone)) || (status === "Delivered" && order.delivery_run?.status !== "Started")
             }
-            className="mt-3 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#178fd0] disabled:cursor-not-allowed disabled:bg-[#9dcde8]"
+            className="mt-3 rounded-md bg-[color:var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[color:var(--accent)] disabled:cursor-not-allowed disabled:bg-[color:var(--accent-line)]"
           >
             {isSavingStatus
               ? "Updating..."
@@ -792,10 +792,10 @@ function OrderManagementPanel({
         </div>
 
         <div hidden={section !== "payment"}>
-          <p className="mb-3 text-sm text-slate-600">Booking preference: {order.payment_preference || "Not recorded"}. Record the method actually collected.</p>
+          <p className="mb-3 text-sm text-[color:var(--ink-muted)]">Booking preference: {order.payment_preference || "Not recorded"}. Record the method actually collected.</p>
           <label
             htmlFor="payment-status"
-            className="mb-2 block text-sm font-medium text-[#0f172a]"
+            className="mb-2 block text-sm font-medium text-[color:var(--ink)]"
           >
             Payment status
           </label>
@@ -808,7 +808,7 @@ function OrderManagementPanel({
                 event.target.value
               )
             }
-            className="w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#0f172a] outline-none focus:border-[#2563eb] focus:ring-4 focus:ring-[#e7f4fd]"
+            className="w-full rounded-md border border-[color:var(--line)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--accent-tint)]"
           >
             <option value="Unpaid">
               Unpaid
@@ -822,7 +822,7 @@ function OrderManagementPanel({
             <>
               <label
                 htmlFor="payment-method"
-                className="mb-2 mt-3 block text-sm font-medium text-[#0f172a]"
+                className="mb-2 mt-3 block text-sm font-medium text-[color:var(--ink)]"
               >
                 Payment method
               </label>
@@ -835,7 +835,7 @@ function OrderManagementPanel({
                     event.target.value
                   )
                 }
-                className="w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-sm text-[#0f172a] outline-none focus:border-[#2563eb] focus:ring-4 focus:ring-[#e7f4fd]"
+                className="w-full rounded-md border border-[color:var(--line)] bg-white px-4 py-3 text-sm text-[color:var(--ink)] outline-none focus:border-[color:var(--accent)] focus:ring-4 focus:ring-[color:var(--accent-tint)]"
               >
                 {paymentMethods.map(
                   (method) => (
@@ -858,7 +858,7 @@ function OrderManagementPanel({
               isSavingPayment ||
               !paymentChanged || (paymentStatus === "Paid" && !hasWeight)
             }
-            className="mt-3 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-200"
+            className="mt-3 rounded-md bg-[color:var(--ok-fg)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[color:var(--ok-fg)] disabled:cursor-not-allowed disabled:bg-[color:#c4e2d3]"
           >
             {isSavingPayment
               ? "Saving..."
@@ -867,24 +867,24 @@ function OrderManagementPanel({
         </div>
       </div>
 
-      <div className="mt-5 border-t border-[#edf2f7] pt-4">
+      <div className="mt-5 border-t border-[color:var(--line)] pt-4">
         <div className="grid gap-3 text-sm sm:grid-cols-4">
           <div>
-            <p className="text-xs text-[#91a8be]">
+            <p className="text-xs text-[color:var(--ink-faint)]">
               Current status
             </p>
 
-            <p className="mt-1 font-semibold text-[#0f172a]">
+            <p className="mt-1 font-semibold text-[color:var(--ink)]">
               {order.status}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-[#91a8be]">
+            <p className="text-xs text-[color:var(--ink-faint)]">
               Current weight
             </p>
 
-            <p className="mt-1 font-semibold text-[#0f172a]">
+            <p className="mt-1 font-semibold text-[color:var(--ink)]">
               {order.weight
                 ? `${order.weight} kg`
                 : "Not recorded"}
@@ -892,11 +892,11 @@ function OrderManagementPanel({
           </div>
 
           <div>
-            <p className="text-xs text-[#91a8be]">
+            <p className="text-xs text-[color:var(--ink-faint)]">
               Current amount
             </p>
 
-            <p className="mt-1 font-semibold text-[#0f172a]">
+            <p className="mt-1 font-semibold text-[color:var(--ink)]">
               ₱
               {Number(
                 order.total_amount ?? 0
@@ -908,11 +908,11 @@ function OrderManagementPanel({
           </div>
 
           <div>
-            <p className="text-xs text-[#91a8be]">
+            <p className="text-xs text-[color:var(--ink-faint)]">
               Payment
             </p>
 
-            <p className="mt-1 font-semibold text-[#0f172a]">
+            <p className="mt-1 font-semibold text-[color:var(--ink)]">
               {order.payment_status}
               {order.payment_status ===
                 "Paid" &&
@@ -929,10 +929,10 @@ function OrderManagementPanel({
 
 function OrderCard({ order, onManage }: { order: Order; onManage: () => void }) {
   const onDelivery = order.status === "Ready for Delivery" && order.delivery_run?.status === "Started";
-  return <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-slate-900">{order.order_number}</h3><p className="mt-1 text-sm text-slate-700">{order.user?.name ?? "Unknown customer"}</p></div><StatusBadge status={onDelivery ? "Out on delivery" : order.status} /></div>
-    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-slate-600">Service / weight</dt><dd className="mt-1 text-slate-900">{order.service_type} · {order.weight ? `${order.weight} kg` : "Weight needed"}</dd></div><div><dt className="text-slate-600">Zone</dt><dd className="mt-1 text-slate-900">{order.address?.delivery_zone?.name ?? order.address?.zone ?? "Unassigned"}</dd></div><div><dt className="text-slate-600">Amount</dt><dd className="mt-1 font-semibold">₱{Number(order.total_amount).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div><div><dt className="text-slate-600">Payment</dt><dd className="mt-1">{order.payment_status}{order.payment_status === "Paid" && order.payment_method ? ` via ${order.payment_method}` : ""}</dd></div></dl>
-    <button type="button" onClick={onManage} aria-label={`Manage order ${order.order_number}`} className="mt-4 min-h-11 w-full rounded-lg border border-blue-300 px-4 py-2 font-semibold text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-600">Manage order</button>
+  return <article className="rounded-md border border-[color:var(--line)] bg-white p-4 shadow-sm">
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold text-[color:var(--ink)]">{order.order_number}</h3><p className="mt-1 text-sm text-[color:var(--ink)]">{order.user?.name ?? "Unknown customer"}</p></div><StatusBadge status={onDelivery ? "Out on delivery" : order.status} /></div>
+    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-[color:var(--ink-muted)]">Service / weight</dt><dd className="mt-1 text-[color:var(--ink)]">{order.service_type} · {order.weight ? `${order.weight} kg` : "Weight needed"}</dd></div><div><dt className="text-[color:var(--ink-muted)]">Zone</dt><dd className="mt-1 text-[color:var(--ink)]">{order.address?.delivery_zone?.name ?? order.address?.zone ?? "Unassigned"}</dd></div><div><dt className="text-[color:var(--ink-muted)]">Amount</dt><dd className="mt-1 font-semibold">₱{Number(order.total_amount).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div><div><dt className="text-[color:var(--ink-muted)]">Payment</dt><dd className="mt-1">{order.payment_status}{order.payment_status === "Paid" && order.payment_method ? ` via ${order.payment_method}` : ""}</dd></div></dl>
+    <button type="button" onClick={onManage} aria-label={`Manage order ${order.order_number}`} className="mt-4 min-h-11 w-full rounded border border-[color:var(--accent-line)] px-4 py-2 font-semibold text-[color:var(--accent)] focus-visible:outline-2 focus-visible:outline-blue-600">Manage order</button>
   </article>;
 }
 
@@ -948,51 +948,51 @@ function OrderRow({
   );
 
   return (
-    <tr className="border-b border-[#edf2f7] last:border-b-0 hover:bg-[#fbfdff]">
-      <td className="px-5 py-4">
-        <p className="whitespace-nowrap font-semibold text-[#0f172a]">
+    <tr className="border-b border-[color:var(--line)] last:border-b-0 hover:bg-[color:var(--surface-sunken)]">
+      <td className="px-3 py-2.5">
+        <p className="whitespace-nowrap font-semibold text-[color:var(--ink)]">
           {order.order_number}
         </p>
 
-        <p className="mt-1 text-xs text-[#91a8be]">
+        <p className="mt-1 text-xs text-[color:var(--ink-faint)]">
           {formatDate(order.created_at)}
         </p>
       </td>
 
-      <td className="px-5 py-4">
-        <p className="font-medium text-[#0f172a]">
+      <td className="px-3 py-2.5">
+        <p className="font-medium text-[color:var(--ink)]">
           {order.user?.name ??
             "Unknown customer"}
         </p>
 
-        <p className="mt-1 text-xs text-[#91a8be]">
+        <p className="mt-1 text-xs text-[color:var(--ink-faint)]">
           {order.user?.phone ??
             order.user?.email ??
             "—"}
         </p>
       </td>
 
-      <td className="px-5 py-4 text-sm text-[#567795]">
+      <td className="px-3 py-2.5 text-sm text-[color:var(--ink-muted)]">
         {order.service_type}
       </td>
 
-      <td className="px-5 py-4 text-sm text-[#567795]">
+      <td className="px-3 py-2.5 text-sm text-[color:var(--ink-muted)]">
         {order.weight
           ? `${order.weight} kg`
           : "—"}
       </td>
 
-      <td className="px-5 py-4 text-sm text-[#567795]">
+      <td className="whitespace-nowrap px-3 py-2.5 text-sm text-[color:var(--ink-muted)]">
         {order.address?.delivery_zone?.name ??
           order.address?.zone ??
           "Unassigned"}
       </td>
 
-      <td className="px-5 py-4">
+      <td className="px-3 py-2.5">
         <StatusBadge status={order.status} />
       </td>
 
-      <td className="px-5 py-4">
+      <td className="px-3 py-2.5">
         <div>
           <PaymentBadge
             status={order.payment_status}
@@ -1000,14 +1000,14 @@ function OrderRow({
 
           {order.payment_status === "Paid" &&
             order.payment_method && (
-              <p className="mt-1 text-xs text-[#91a8be]">
+              <p className="mt-1 text-xs text-[color:var(--ink-faint)]">
                 {order.payment_method}
               </p>
             )}
         </div>
       </td>
 
-      <td className="px-5 py-4 text-right font-semibold text-[#0f172a]">
+      <td className="px-3 py-2.5 text-right font-semibold text-[color:var(--ink)]">
         ₱
         {amount.toLocaleString("en-PH", {
           minimumFractionDigits: 2,
@@ -1015,11 +1015,11 @@ function OrderRow({
         })}
       </td>
 
-      <td className="px-5 py-4 text-right">
+      <td className="px-3 py-2.5 text-right">
         <button
           type="button"
           onClick={onManage}
-          className="rounded-lg border border-[#cfe1f0] bg-white px-3 py-2 text-xs font-semibold text-[#178fd0] transition hover:bg-[#edf7ff]"
+          className="rounded border border-[color:var(--accent-line)] bg-white px-3 py-2 text-xs font-semibold text-[color:var(--accent)] transition hover:bg-[color:var(--accent-tint)]"
         >
           Manage
         </button>
@@ -1035,20 +1035,20 @@ function StatusBadge({
 }) {
   const style =
     status === "Delivered"
-      ? "bg-emerald-50 text-emerald-700"
+      ? "bg-[color:var(--ok-bg)] text-[color:var(--ok-fg)]"
       : status === "Ready for Delivery"
-        ? "bg-green-50 text-green-700"
+        ? "bg-[color:var(--ok-bg)] text-[color:var(--ok-fg)]"
         : status === "Processing"
-          ? "bg-blue-50 text-blue-700"
+          ? "bg-[color:var(--accent-tint)] text-[color:var(--accent)]"
           : status === "Picked Up"
-            ? "bg-violet-50 text-violet-700"
+            ? "bg-[color:var(--hold-bg)] text-[color:var(--hold-fg)]"
             : status === "Confirmed"
-              ? "bg-cyan-50 text-cyan-700"
-              : "bg-amber-50 text-amber-700";
+              ? "bg-[color:var(--accent-tint)] text-[color:var(--accent)]"
+              : "bg-[color:var(--warn-bg)] text-[color:var(--warn-fg)]";
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${style}`}
+      className={`inline-flex rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${style}`}
     >
       {status}
     </span>
@@ -1064,10 +1064,10 @@ function PaymentBadge({
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+      className={`inline-flex rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${
         isPaid
-          ? "bg-emerald-50 text-emerald-700"
-          : "bg-orange-50 text-orange-700"
+          ? "bg-[color:var(--ok-bg)] text-[color:var(--ok-fg)]"
+          : "bg-[color:var(--warn-bg)] text-[color:var(--warn-fg)]"
       }`}
     >
       {status}
@@ -1079,7 +1079,6 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-PH", {
     month: "short",
     day: "numeric",
-    year: "numeric",
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(value));

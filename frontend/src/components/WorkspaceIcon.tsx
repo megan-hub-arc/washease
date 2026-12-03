@@ -13,6 +13,9 @@ const paths = {
   return: "M8 4 3 9l5 5M3 9h10a7 7 0 0 1 0 14",
   menu: "M4 6h16M4 12h16M4 18h16",
   check: "m5 12 4 4L19 6",
+  chevronRight: "m9 5 7 7-7 7",
+  chevronDown: "m5 9 7 7 7-7",
+  arrowRight: "M4 12h16M14 6l6 6-6 6",
 } as const;
 
 export type IconName = keyof typeof paths;

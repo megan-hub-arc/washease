@@ -50,9 +50,9 @@ export default function ServicePicker({
 
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="text-sm font-medium text-[#0f172a]">
+      <legend className="text-sm font-medium text-[color:var(--ink)]">
         Services
-        <span className="ml-1 font-normal text-[#64748b]">
+        <span className="ml-1 font-normal text-[color:var(--ink-muted)]">
           — choose any combination
         </span>
       </legend>
@@ -65,10 +65,10 @@ export default function ServicePicker({
             <label
               key={service.id}
               htmlFor={`${idPrefix}-${service.id}`}
-              className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm ${
+              className={`flex cursor-pointer items-start gap-2.5 rounded border px-3 py-2.5 text-sm ${
                 isChosen
-                  ? "border-[#0f172a] bg-[#f1f5f9]"
-                  : "border-[#cbd5e1] bg-white"
+                  ? "border-[color:var(--ink)] bg-[color:var(--surface-hover)]"
+                  : "border-[color:var(--line-strong)] bg-white"
               }`}
             >
               <input
@@ -79,10 +79,10 @@ export default function ServicePicker({
                 className="mt-0.5 h-4 w-4"
               />
               <span className="min-w-0">
-                <span className="block font-medium text-[#0f172a]">
+                <span className="block font-medium text-[color:var(--ink)]">
                   {service.name}
                 </span>
-                <span className="block text-[#64748b]">
+                <span className="block text-[color:var(--ink-muted)]">
                   {peso(Number(service.rate))}{" "}
                   {service.pricing_type === "per_kg" ? "per kg" : "per order"}
                 </span>
@@ -93,7 +93,7 @@ export default function ServicePicker({
       </div>
 
       {chosen.length > 0 && (
-        <p className="mt-3 text-sm text-[#334155]">
+        <p className="mt-3 text-sm text-[color:var(--ink)]">
           {perKgTotal > 0 ? (
             <>
               <strong>{peso(perKgTotal)} per kg</strong>

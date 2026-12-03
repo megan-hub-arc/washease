@@ -72,16 +72,16 @@ export default function ReportsPage() {
   return (
     <AdminShell title="Reports">
       <div className="mx-auto max-w-7xl space-y-6">
-<form onSubmit={e => { e.preventDefault(); if (!from || !to || from > to) { setError("Choose a start and end date; end date must be on or after start date."); return; } setPeriod({ from, to }); }} className="flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4"><label className="text-sm">From<input type="date" value={from} onChange={e => setFrom(e.target.value)} className="mt-1 block rounded-lg border p-2" /></label><label className="text-sm">To<input type="date" value={to} onChange={e => setTo(e.target.value)} className="mt-1 block rounded-lg border p-2" /></label><button disabled={isLoading} className="rounded-lg bg-blue-600 px-4 py-2 text-white">Apply dates</button><button type="button" disabled={isLoading} onClick={() => { setFrom(""); setTo(""); setPeriod({ from: "", to: "" }); }} className="rounded-lg border px-4 py-2">All time</button></form>
-        <p className="text-sm text-slate-600">{period.from ? `${period.from} to ${period.to}` : "All time"} · Philippine time. Order counts use booking date and current status. Collected revenue uses payment date, so it can include orders booked earlier.</p>
+<form onSubmit={e => { e.preventDefault(); if (!from || !to || from > to) { setError("Choose a start and end date; end date must be on or after start date."); return; } setPeriod({ from, to }); }} className="flex flex-wrap items-end gap-3 rounded-md border bg-white p-4"><label className="text-sm">From<input type="date" value={from} onChange={e => setFrom(e.target.value)} className="mt-1 block rounded border p-2" /></label><label className="text-sm">To<input type="date" value={to} onChange={e => setTo(e.target.value)} className="mt-1 block rounded border p-2" /></label><button disabled={isLoading} className="rounded bg-[color:var(--accent)] px-4 py-2 text-white">Apply dates</button><button type="button" disabled={isLoading} onClick={() => { setFrom(""); setTo(""); setPeriod({ from: "", to: "" }); }} className="rounded border px-4 py-2">All time</button></form>
+        <p className="text-sm text-[color:var(--ink-muted)]">{period.from ? `${period.from} to ${period.to}` : "All time"} · Philippine time. Order counts use booking date and current status. Collected revenue uses payment date, so it can include orders booked earlier.</p>
         {error && (
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div role="alert" className="rounded-md border border-[color:#f0cfcd] bg-[color:var(--bad-bg)] px-4 py-3 text-sm text-[color:var(--bad-fg)]">
             {error}
           </div>
         )}
 
         {isLoading ? (
-          <div className="rounded-2xl border border-[#e2e8f0] bg-white p-5 text-sm text-[#64748b]">
+          <div className="rounded-md border border-[color:var(--line)] bg-white p-5 text-sm text-[color:var(--ink-muted)]">
             Loading reports...
           </div>
         ) : reports ? (
@@ -108,33 +108,33 @@ export default function ReportsPage() {
               />
             </section>
 
-            <section className="overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white">
-              <div className="border-b border-slate-200 px-5 py-4">
-                <h2 className="font-semibold text-[#0f172a]">
+            <section className="overflow-hidden rounded-md border border-[color:var(--line)] bg-white">
+              <div className="border-b border-[color:var(--line)] px-3 py-2.5">
+                <h2 className="font-semibold text-[color:var(--ink)]">
                   Orders by Status
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[color:var(--ink-muted)]">
                   Current distribution of orders across the service workflow.
                 </p>
               </div>
 
               {statusEntries.length === 0 ? (
-                <p className="p-5 text-sm text-[#64748b]">
+                <p className="p-5 text-sm text-[color:var(--ink-muted)]">
                   No order statistics available.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[color:var(--line)]">
                   {statusEntries.map(([status, total]) => (
                     <div
                       key={status}
-                      className="flex items-center justify-between px-5 py-4"
+                      className="flex items-center justify-between px-3 py-2.5"
                     >
-                      <span className="text-sm text-[#475569]">
+                      <span className="text-sm text-[color:var(--ink-muted)]">
                         {status}
                       </span>
 
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                      <span className="rounded-full bg-[color:var(--accent-tint)] px-3 py-1 text-sm font-semibold text-[color:var(--accent)]">
                         {total}
                       </span>
                     </div>
@@ -144,7 +144,7 @@ export default function ReportsPage() {
             </section>
           </>
         ) : (
-          <div className="rounded-2xl border border-[#e2e8f0] bg-white p-5 text-sm text-[#64748b]">
+          <div className="rounded-md border border-[color:var(--line)] bg-white p-5 text-sm text-[color:var(--ink-muted)]">
             No report data available.
           </div>
         )}
@@ -161,12 +161,12 @@ function SummaryCard({
   value: number | string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#e2e8f0] bg-white p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-[#64748b]">
+    <div className="rounded-md border border-[color:var(--line)] bg-white p-5">
+      <p className="text-xs font-medium uppercase tracking-wide text-[color:var(--ink-muted)]">
         {label}
       </p>
 
-      <p className="mt-2 text-2xl font-semibold text-[#0f172a]">
+      <p className="mt-2 text-[18px] font-semibold text-[color:var(--ink)]">
         {value}
       </p>
     </div>

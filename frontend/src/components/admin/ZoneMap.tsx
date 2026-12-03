@@ -48,12 +48,14 @@ export type PickMode = "none" | "shop" | "barangay";
  * Band colours, innermost first. Chosen to stay distinguishable against both
  * the street tiles and a blank background, since the tiles may not load.
  */
-const BAND_COLORS = ["#1d4ed8", "#0f766e", "#b45309", "#7c2d12", "#581c87"];
+// Sequential, not categorical: a band further from the shop reads lighter,
+// so the rings are legible as distance rather than as unrelated categories.
+const BAND_COLORS = ["#0b4f5e", "#1d7f93", "#4aa8ba", "#8fbcc6", "#a79d93"];
 
 function bandColor(bands: MapBand[], zoneId: number | null): string {
-  if (zoneId === null) return "#64748b";
+  if (zoneId === null) return "#85929d";
   const index = bands.findIndex((band) => band.id === zoneId);
-  return index === -1 ? "#64748b" : BAND_COLORS[index % BAND_COLORS.length];
+  return index === -1 ? "#85929d" : BAND_COLORS[index % BAND_COLORS.length];
 }
 
 function escapeHtml(value: string): string {
@@ -175,7 +177,7 @@ export default function ZoneMap({
           icon: L.divIcon({
             className: "",
             html:
-              '<div style="width:18px;height:18px;border-radius:50%;background:#dc2626;' +
+              '<div style="width:18px;height:18px;border-radius:50%;background:#b3321f;' +
               'border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)"></div>',
             iconSize: [18, 18],
             iconAnchor: [9, 9],
@@ -205,7 +207,7 @@ export default function ZoneMap({
             className: "",
             html:
               '<div style="display:flex;align-items:center;justify-content:center;' +
-              'min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#0f172a;' +
+              'min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#17222b;' +
               'color:#fff;border:2px solid #fff;font:600 11px system-ui;' +
               'box-shadow:0 0 0 1px rgba(0,0,0,.3)">' +
               escapeHtml(label) +
