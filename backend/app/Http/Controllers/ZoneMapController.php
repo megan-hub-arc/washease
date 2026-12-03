@@ -89,6 +89,17 @@ class ZoneMapController extends Controller
      * Set where the shop is. Every radius is measured from this point, so
      * moving it re-zones every address that has not been assigned by hand.
      */
+    /**
+     * Barangay names only, for the sign-up form. No coordinates: a prospective
+     * customer has no business reading the shop's pinned positions.
+     */
+    public function publicBarangays()
+    {
+        return response()->json([
+            'barangays' => Barangay::query()->orderBy('name')->pluck('name'),
+        ]);
+    }
+
     public function updateShop(Request $request)
     {
         $this->ensureStaffOrAdmin($request);

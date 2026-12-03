@@ -156,9 +156,21 @@ class ZoneResolver
         return self::EARTH_RADIUS_KM * 2 * asin(min(1.0, sqrt($a)));
     }
 
+    /**
+     * The shop's location.
+     *
+     * The table ships with one placeholder row that has no coordinates, so
+     * taking the first row would hand back an unlocatable shop and quietly
+     * resolve every address to nothing. A row that has been given coordinates
+     * is the configured shop; the placeholder is only returned when none has.
+     */
     private function shop(): ?ShopSetting
     {
-        return $this->shop ??= ShopSetting::query()->first();
+        return $this->shop ??= ShopSetting::query()
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->orderBy('id')
+            ->first();
     }
 
     /**

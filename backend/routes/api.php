@@ -16,6 +16,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+// The barangays the shop has pinned, so a person signing up picks one that
+// already has a location rather than typing a name that resolves to nothing.
+Route::get('/barangays', [ZoneMapController::class, 'publicBarangays']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
 
 Route::middleware('auth:sanctum')->group(function () {

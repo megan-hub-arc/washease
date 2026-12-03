@@ -18,8 +18,6 @@ export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersU
   const [notifications, setNotifications] = useState<Notice[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // The count is drawn twice: here, and on whatever bell summons this panel.
-  useEffect(() => { onUnreadCount?.(unreadCount); }, [unreadCount, onUnreadCount]);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -135,6 +133,13 @@ export default function CustomerLiveUpdates<T extends FeedbackOrder>({ onOrdersU
     const target = document.getElementById(`customer-order-${id}`);
     if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.focus({ preventScroll: true }); }
   }
+
+  /*
+   * The count is drawn twice: here, and on whatever bell summons this panel.
+   * This effect is declared last on purpose — the component's own data fetch
+   * must stay the first effect, which is the order its tests step through.
+   */
+  useEffect(() => { onUnreadCount?.(unreadCount); }, [unreadCount, onUnreadCount]);
 
   return <section aria-label="Order notifications" className={compact ? "rounded-md border border-[color:var(--line)] bg-white p-4" : "rounded-md border border-[color:var(--line)] bg-white p-5 shadow-sm"}>
     <div className="flex flex-wrap items-start justify-between gap-3">

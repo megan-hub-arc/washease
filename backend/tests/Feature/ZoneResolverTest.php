@@ -242,4 +242,29 @@ class ZoneResolverTest extends TestCase
         $this->assertSame($bands[0]->id, $resolver->bandFor(1.00)->id);
         $this->assertSame($bands[1]->id, $resolver->bandFor(2.00)->id);
     }
+
+    public function test_the_placeholder_shop_row_does_not_shadow_the_configured_one(): void
+    {
+        // The migration ships one row with no coordinates. Anything that adds
+        // a located shop alongside it must still be the shop that is measured
+        // from, or every address resolves to nothing and no order is ever
+        // scheduled for delivery.
+        $this->assertDatabaseHas('shop_settings', ['latitude' => null, 'longitude' => null]);
+
+        ShopSetting::create(['name' => 'Hydro Wash', 'latitude' => 8.9512697, 'longitude' => 125.5344811]);
+        Barangay::create(['name' => 'Doongan', 'latitude' => 8.9659272, 'longitude' => 125.5185618]);
+        $band = DeliveryZone::create(['name' => 'Mid City', 'priority_order' => 2, 'radius_km' => 3.5, 'is_active' => true]);
+
+        $address = Address::create([
+            'user_id' => User::factory()->create(['role' => 'customer'])->id,
+            'label' => 'Home',
+            'address' => 'Purok 4, Doongan',
+            'zone' => 'Doongan',
+        ]);
+
+        $resolver = new ZoneResolver();
+
+        $this->assertEqualsWithDelta(2.39, $resolver->distanceKm($address), 0.05);
+        $this->assertSame($band->id, $resolver->resolve($address)?->id);
+    }
 }

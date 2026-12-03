@@ -120,7 +120,7 @@ class SecurityBoundaryTest extends TestCase
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson('/api/register', [])->assertUnprocessable();
         }
-        $details = ['name' => 'Blocked', 'email' => 'blocked@example.test', 'password' => 'test-password', 'password_confirmation' => 'test-password'];
+        $details = ['name' => 'Blocked', 'email' => 'blocked@example.test', 'phone' => '09171234567', 'address' => 'Purok 2, Tandang Sora', 'barangay' => 'Tandang Sora (Bgy. 12)', 'password' => 'test-password', 'password_confirmation' => 'test-password'];
 
         $this->postJson('/api/register', $details)->assertTooManyRequests()->assertHeader('Retry-After')
             ->assertJsonPath('message', 'Too many registration attempts. Wait one minute and try again.');
